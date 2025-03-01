@@ -30,6 +30,7 @@ jQuery(document).ready(function($) {
                             text : 'Nincs elérhető időpont' 
                         }));
                     }
+                    console.log('Available slots loaded:', response);
                 },
                 error: function(xhr, status, error) {
                     console.error('AJAX error:', error);
