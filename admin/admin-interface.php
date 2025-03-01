@@ -1,0 +1,300 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Közvetlen elérés megakadályozása
+}
+
+class BookingPluginAdmin {
+
+    public function __construct() {
+        add_action( 'admin_menu', [ $this, 'add_admin_menu' ] );
+        add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_scripts' ] );
+
+        // Foglalások műveletei
+        add_action( 'admin_post_update_booking_status', [ $this, 'handle_update_booking_status' ] );
+        add_action( 'admin_post_delete_booking', [ $this, 'handle_delete_booking' ] );
+        
+        // Szolgáltatások műveletei
+        add_action( 'admin_post_add_service', [ $this, 'handle_add_service' ] );
+        add_action( 'admin_post_edit_service', [ $this, 'handle_edit_service' ] );
+        add_action( 'admin_post_delete_service', [ $this, 'handle_delete_service' ] );
+    }
+
+    public function add_admin_menu() {
+        add_menu_page(
+            'Foglalási Bővítmény',
+            'Foglalási Bővítmény',
+            'manage_options',
+            'booking-plugin',
+            [ $this, 'admin_dashboard' ],
+            'dashicons-calendar-alt',
+            6
+        );
+
+        add_submenu_page(
+            'booking-plugin',
+            'Foglalások Kezelése',
+            'Foglalások Kezelése',
+            'manage_options',
+            'manage-bookings',
+            [ $this, 'manage_bookings' ]
+        );
+
+        add_submenu_page(
+            'booking-plugin',
+            'Szolgáltatások Kezelése',
+            'Szolgáltatások Kezelése',
+            'manage_options',
+            'manage-services',
+            [ $this, 'manage_services' ]
+        );
+
+        add_submenu_page(
+            'booking-plugin',
+            'Foglalási Beállítások',
+            'Foglalási Beállítások',
+            'manage_options',
+            'booking-plugin-settings',
+            [ $this, 'booking_settings' ]
+        );
+    }
+
+    public function enqueue_scripts() {
+        wp_enqueue_style( 'booking-plugin-admin-style', plugins_url( '../assets/css/admin.css', __FILE__ ) );
+        wp_enqueue_script( 'booking-plugin-admin-script', plugins_url( '../assets/js/admin.js', __FILE__ ), [ 'jquery' ], null, true );
+    }
+
+    public function admin_dashboard() {
+        echo '<div class="container">';
+        echo '<h1>Foglalási Bővítmény Vezérlőpult</h1>';
+        echo '<ul>';
+        echo '<li><a href="' . admin_url( 'admin.php?page=manage-bookings' ) . '">Foglalások Kezelése</a></li>';
+        echo '<li><a href="' . admin_url( 'admin.php?page=manage-services' ) . '">Szolgáltatások Kezelése</a></li>';
+        echo '<li><a href="' . admin_url( 'admin.php?page=booking-plugin-settings' ) . '">Foglalási Beállítások</a></li>';
+        echo '</ul>';
+        echo '</div>';
+    }
+
+    public function manage_bookings() {
+        echo '<div class="container">';
+        echo '<h1>Foglalások Kezelése</h1>';
+
+        $bookings = bp_get_bookings();
+
+        if ( $bookings ) {
+            echo '<table class="table">';
+            echo '<tr>';
+            echo '<th>ID</th>';
+            echo '<th>Szolgáltatás</th>';
+            echo '<th>Név</th>';
+            echo '<th>Email</th>';
+            echo '<th>Foglalás Ideje</th>';
+            echo '<th>Állapot</th>';
+            echo '<th>Műveletek</th>';
+            echo '</tr>';
+            foreach ( $bookings as $booking ) {
+                echo '<tr>';
+                echo '<td>' . esc_html( $booking->id ) . '</td>';
+                echo '<td>' . esc_html( $booking->service_id ) . '</td>';
+                echo '<td>' . esc_html( $booking->user_name ) . '</td>';
+                echo '<td>' . esc_html( $booking->user_email ) . '</td>';
+                echo '<td>' . esc_html( $booking->booking_time ) . '</td>';
+                echo '<td>' . esc_html( $booking->status ) . '</td>';
+                echo '<td>';
+                if ( 'approved' !== $booking->status ) {
+                    echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline;">';
+                    echo '<input type="hidden" name="action" value="update_booking_status">';
+                    echo '<input type="hidden" name="booking_id" value="' . intval( $booking->id ) . '">';
+                    echo '<input type="hidden" name="status" value="approved">';
+                    wp_nonce_field( 'update_booking_status_nonce', 'update_booking_status_nonce_field' );
+                    echo '<input type="submit" class="button" value="Jóváhagyás">';
+                    echo '</form> ';
+                }
+                if ( 'rejected' !== $booking->status ) {
+                    echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline;">';
+                    echo '<input type="hidden" name="action" value="update_booking_status">';
+                    echo '<input type="hidden" name="booking_id" value="' . intval( $booking->id ) . '">';
+                    echo '<input type="hidden" name="status" value="rejected">';
+                    wp_nonce_field( 'update_booking_status_nonce', 'update_booking_status_nonce_field' );
+                    echo '<input type="submit" class="button" value="Elutasítás">';
+                    echo '</form> ';
+                }
+                echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline;margin-left:5px;">';
+                echo '<input type="hidden" name="action" value="delete_booking">';
+                echo '<input type="hidden" name="booking_id" value="' . intval( $booking->id ) . '">';
+                wp_nonce_field( 'delete_booking_nonce', 'delete_booking_nonce_field' );
+                echo '<input type="submit" class="button" value="Törlés">';
+                echo '</form>';
+                echo '</td>';
+                echo '</tr>';
+            }
+            echo '</table>';
+        } else {
+            echo '<p>Nincsenek foglalások.</p>';
+        }
+        echo '</div>';
+    }
+
+    public function manage_services() {
+        echo '<div class="container">';
+        echo '<h1>Szolgáltatások Kezelése</h1>';
+
+        if ( isset( $_GET['message'] ) ) {
+            $message = sanitize_text_field( $_GET['message'] );
+            if ( $message === 'service_added' ) {
+                echo '<div class="alert alert-success">Új szolgáltatás sikeresen hozzáadva.</div>';
+            } elseif ( $message === 'service_updated' ) {
+                echo '<div class="alert alert-success">Szolgáltatás sikeresen frissítve.</div>';
+            } elseif ( $message === 'service_deleted' ) {
+                echo '<div class="alert alert-success">Szolgáltatás sikeresen törölve.</div>';
+            }
+        }
+
+        echo '<div id="new-service-form" style="display:block; margin-top:20px;">';
+        echo '<h2>Új Szolgáltatás Hozzáadása</h2>';
+        echo '<form id="service-form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+        echo '<input type="hidden" name="action" value="add_service">';
+        wp_nonce_field( 'add_service_nonce', 'add_service_nonce_field' );
+        echo '<label>Szolgáltatás Neve:</label> ';
+        echo '<input type="text" name="service_name" required><br><br>';
+        echo '<label>Időtartam (perc):</label> ';
+        echo '<input type="number" name="duration" required><br><br>';
+        echo '<input type="submit" value="Hozzáadás" class="button">';
+        echo '</form>';
+        echo '</div>';
+
+        $services = bp_get_services();
+        if ( $services ) {
+            echo '<table class="table" style="margin-top:20px;">';
+            echo '<tr>';
+            echo '<th>ID</th>';
+            echo '<th>Név</th>';
+            echo '<th>Időtartam</th>';
+            echo '<th>Műveletek</th>';
+            echo '</tr>';
+            foreach ( $services as $service ) {
+                echo '<tr>';
+                echo '<td>' . esc_html( $service->id ) . '</td>';
+                echo '<td>';
+                echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline;">';
+                echo '<input type="hidden" name="action" value="edit_service">';
+                echo '<input type="hidden" name="service_id" value="' . intval( $service->id ) . '">';
+                wp_nonce_field( 'edit_service_nonce', 'edit_service_nonce_field' );
+                echo '<input type="text" name="service_name" value="' . esc_attr( $service->name ) . '" required>';
+                echo '<input type="number" name="duration" value="' . esc_attr( $service->duration ) . '" required>';
+                echo '<input type="submit" class="button" value="Frissítés">';
+                echo '</form>';
+                echo '</td>';
+                echo '<td>' . esc_html( $service->duration ) . '</td>';
+                echo '<td>';
+                echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline;margin-left:5px;">';
+                echo '<input type="hidden" name="action" value="delete_service">';
+                echo '<input type="hidden" name="service_id" value="' . intval( $service->id ) . '">';
+                wp_nonce_field( 'delete_service_nonce', 'delete_service_nonce_field' );
+                echo '<input type="submit" class="button" value="Törlés">';
+                echo '</form>';
+                echo '</td>';
+                echo '</tr>';
+            }
+            echo '</table>';
+        } else {
+            echo '<p>Nincsenek szolgáltatások.</p>';
+        }
+        echo '</div>';
+    }
+
+    public function booking_settings() {
+        if ( function_exists( 'booking_plugin_settings_page' ) ) {
+            booking_plugin_settings_page();
+        } else {
+            echo '<div class="container"><p>Beállítási oldal nem érhető el.</p></div>';
+        }
+    }
+
+    // ---------- KEZELŐ FÜGGVÉNYEK ----------
+
+    public function handle_update_booking_status() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( 'Jogosulatlan felhasználó' );
+        }
+        if ( ! isset( $_POST['update_booking_status_nonce_field'] ) || ! wp_verify_nonce( $_POST['update_booking_status_nonce_field'], 'update_booking_status_nonce' ) ) {
+            wp_die( 'Nonce ellenőrzés sikertelen' );
+        }
+        $booking_id = intval( $_POST['booking_id'] );
+        $status = sanitize_text_field( $_POST['status'] );
+        bp_update_booking_status( $booking_id, $status );
+        wp_redirect( admin_url( 'admin.php?page=manage-bookings' ) );
+        exit;
+    }
+
+    public function handle_delete_booking() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( 'Jogosulatlan felhasználó' );
+        }
+        if ( ! isset( $_POST['delete_booking_nonce_field'] ) || ! wp_verify_nonce( $_POST['delete_booking_nonce_field'], 'delete_booking_nonce' ) ) {
+            wp_die( 'Nonce ellenőrzés sikertelen' );
+        }
+        $booking_id = intval( $_POST['booking_id'] );
+        delete_booking( $booking_id );
+        wp_redirect( admin_url( 'admin.php?page=manage-bookings' ) );
+        exit;
+    }
+
+    public function handle_add_service() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( 'Jogosulatlan felhasználó' );
+        }
+        if ( ! isset( $_POST['add_service_nonce_field'] ) || ! wp_verify_nonce( $_POST['add_service_nonce_field'], 'add_service_nonce' ) ) {
+            wp_die( 'Nonce ellenőrzés sikertelen' );
+        }
+        $name = sanitize_text_field( $_POST['service_name'] );
+        $duration = intval( $_POST['duration'] );
+        if ( ! empty( $name ) && $duration > 0 ) {
+            bp_add_service( $name, $duration );
+            wp_redirect( admin_url( 'admin.php?page=manage-services&message=service_added' ) );
+            exit;
+        } else {
+            wp_die( 'Érvénytelen szolgáltatás adat.' );
+        }
+    }
+
+    public function handle_edit_service() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( 'Jogosulatlan felhasználó' );
+        }
+        if ( ! isset( $_POST['edit_service_nonce_field'] ) || ! wp_verify_nonce( $_POST['edit_service_nonce_field'], 'edit_service_nonce' ) ) {
+            wp_die( 'Nonce ellenőrzés sikertelen' );
+        }
+        $service_id = intval( $_POST['service_id'] );
+        $name = sanitize_text_field( $_POST['service_name'] );
+        $duration = intval( $_POST['duration'] );
+        if ( $service_id && !empty( $name ) && $duration > 0 ) {
+            global $wpdb;
+            $table = $wpdb->prefix . 'bp_services';
+            $wpdb->update( $table, [ 'name' => $name, 'duration' => $duration ], [ 'id' => $service_id ] );
+            wp_redirect( admin_url( 'admin.php?page=manage-services&message=service_updated' ) );
+            exit;
+        } else {
+            wp_die( 'Érvénytelen szolgáltatás adat.' );
+        }
+    }
+
+    public function handle_delete_service() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( 'Jogosulatlan felhasználó' );
+        }
+        if ( ! isset( $_POST['delete_service_nonce_field'] ) || ! wp_verify_nonce( $_POST['delete_service_nonce_field'], 'delete_service_nonce' ) ) {
+            wp_die( 'Nonce ellenőrzés sikertelen' );
+        }
+        $service_id = intval( $_POST['service_id'] );
+        if ( $service_id ) {
+            bp_delete_service( $service_id );
+            wp_redirect( admin_url( 'admin.php?page=manage-services&message=service_deleted' ) );
+            exit;
+        } else {
+            wp_die( 'Érvénytelen szolgáltatás azonosító.' );
+        }
+    }
+}
+
+new BookingPluginAdmin();
+?>
