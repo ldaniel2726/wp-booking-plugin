@@ -6,13 +6,21 @@ function create_booking($data) {
     global $wpdb;
     $table_name = $wpdb->prefix . 'bp_bookings';
 
-    $wpdb->insert($table_name, array(
-        'name' => sanitize_text_field($data['name']),
-        'email' => sanitize_email($data['email']),
-        'service_id' => intval($data['service_id']),
-        'booking_time' => sanitize_text_field($data['booking_time']),
-        'status' => 'pending'
-    ));
+    $result = $wpdb->insert(
+        $table_name,
+        array(
+            'service_id'   => intval($data['service_id']),
+            'user_name'    => sanitize_text_field($data['name']),
+            'user_email'   => sanitize_email($data['email']),
+            'booking_time' => sanitize_text_field($data['booking_time']),
+            'status'       => 'pending'
+        )
+    );
+
+    if ( false === $result ) {
+        error_log( 'Booking insertion error: ' . $wpdb->last_error );
+        return false;
+    }
 
     return $wpdb->insert_id;
 }
@@ -147,5 +155,11 @@ function get_available_time_slots($service_id = null, $date = null) {
     }
     
     return $slots;
+}
+
+function bp_get_booking($booking_id) {
+    global $wpdb;
+    $table_name = $wpdb->prefix . 'bp_bookings';
+    return $wpdb->get_row( $wpdb->prepare("SELECT * FROM $table_name WHERE id = %d", $booking_id) );
 }
 ?>

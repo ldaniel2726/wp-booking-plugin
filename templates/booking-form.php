@@ -21,7 +21,7 @@
     </select>
 
     <label for="date"><?php _e('Dátum', 'booking-plugin'); ?>:</label>
-    <input type="date" id="date" name="date" required>
+    <input type="date" id="date" name="date" required min="<?php echo date('Y-m-d', strtotime('+1 day')); ?>">
 
     <label for="time"><?php _e('Időpont', 'booking-plugin'); ?>:</label>
     <select id="time" name="time" required>

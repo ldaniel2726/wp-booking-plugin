@@ -221,7 +221,31 @@ class BookingPluginAdmin {
         }
         $booking_id = intval( $_POST['booking_id'] );
         $status = sanitize_text_field( $_POST['status'] );
+    
+        // Update the booking status
         bp_update_booking_status( $booking_id, $status );
+    
+        // Retrieve the updated booking details
+        $booking = bp_get_booking( $booking_id );
+        if ( ! $booking ) {
+            wp_die( 'Foglalás nem található.' );
+        }
+        
+        // Prepare details for the email
+        $booking_details = array(
+            'service_id'   => $booking->service_id,
+            'booking_time' => $booking->booking_time,
+            'name'         => $booking->user_name,
+            'email'        => $booking->user_email,
+        );
+        
+        // Send user notification based on booking status
+        if ( $status === 'approved' ) {
+            send_user_acceptance_email( $booking->user_email, $booking_details );
+        } elseif ( $status === 'rejected' ) {
+            send_user_decline_email( $booking->user_email, $booking_details );
+        }
+    
         wp_redirect( admin_url( 'admin.php?page=manage-bookings' ) );
         exit;
     }
