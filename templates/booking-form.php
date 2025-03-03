@@ -1,4 +1,3 @@
-<!-- This file contains the HTML structure for the booking form that users will interact with. -->
 <style type="text/css">
     .booking-form {
         max-width: 500px;
@@ -64,14 +63,18 @@
         <label for="email"><?php _e('Email cím', 'booking-plugin'); ?>:</label>
         <input type="email" id="email" name="email" required>
     </div>
+
+    <div class="booking-field">
+        <label for="phone"><?php _e('Telefonszám', 'booking-plugin'); ?>:</label>
+        <input type="text" id="phone" name="phone" required>
+    </div>
     
     <div class="booking-field">
         <label for="service"><?php _e('Szolgáltatás', 'booking-plugin'); ?>:</label>
         <select id="service" name="service" required>
             <option value=""><?php _e('Válasszon szolgáltatást', 'booking-plugin'); ?></option>
             <?php
-            // Fetch services from the database and populate the dropdown
-            $services = bp_get_services(); // Assume this function fetches services
+            $services = bp_get_services();
             foreach ($services as $service) {
                 echo '<option value="' . esc_attr($service->id) . '">' . esc_html($service->name) . '</option>';
             }
@@ -91,7 +94,6 @@
         </select>
     </div>
     
-    <!-- Hidden field to indicate our booking submission action -->
     <input type="hidden" name="action" value="submit_booking">
     
     <div class="booking-field">

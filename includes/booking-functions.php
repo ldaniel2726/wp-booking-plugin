@@ -12,6 +12,7 @@ function create_booking($data) {
             'service_id'   => intval($data['service_id']),
             'user_name'    => sanitize_text_field($data['name']),
             'user_email'   => sanitize_email($data['email']),
+            'phone'        => sanitize_text_field($data['phone']),
             'booking_time' => sanitize_text_field($data['booking_time']),
             'status'       => 'pending'
         )

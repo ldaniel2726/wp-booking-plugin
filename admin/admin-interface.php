@@ -87,6 +87,7 @@ class BookingPluginAdmin {
             echo '<th>Szolgáltatás</th>';
             echo '<th>Név</th>';
             echo '<th>Email</th>';
+            echo '<th>Telefonszám</th>';
             echo '<th>Foglalás Ideje</th>';
             echo '<th>Állapot</th>';
             echo '<th>Műveletek</th>';
@@ -97,6 +98,7 @@ class BookingPluginAdmin {
                 echo '<td>' . esc_html( $booking->service_id ) . '</td>';
                 echo '<td>' . esc_html( $booking->user_name ) . '</td>';
                 echo '<td>' . esc_html( $booking->user_email ) . '</td>';
+                echo '<td>' . esc_html( $booking->phone ) . '</td>';
                 echo '<td>' . esc_html( $booking->booking_time ) . '</td>';
                 echo '<td>' . esc_html( $booking->status ) . '</td>';
                 echo '<td>';

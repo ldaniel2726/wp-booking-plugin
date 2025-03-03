@@ -87,9 +87,10 @@ add_action( 'wp_enqueue_scripts', 'booking_plugin_enqueue_frontend_scripts' );
 add_action('admin_post_nopriv_submit_booking','handle_booking_submission');
 add_action('admin_post_submit_booking','handle_booking_submission');
 function handle_booking_submission() {
-    if ( isset($_POST['name'], $_POST['email'], $_POST['service'], $_POST['date'], $_POST['time']) ) {
+    if ( isset($_POST['name'], $_POST['email'], $_POST['phone'], $_POST['service'], $_POST['date'], $_POST['time']) ) {
         $name       = sanitize_text_field($_POST['name']);
         $email      = sanitize_email($_POST['email']);
+        $phone      = sanitize_text_field($_POST['phone']);
         $service_id = intval($_POST['service']);
         $date       = sanitize_text_field($_POST['date']);
         $time       = sanitize_text_field($_POST['time']);
@@ -99,16 +100,14 @@ function handle_booking_submission() {
         $booking_data = array(
             'name'         => $name,
             'email'        => $email,
+            'phone'        => $phone,
             'service_id'   => $service_id,
             'booking_time' => $booking_time
         );
 
         $booking_id = create_booking($booking_data);
         if ( $booking_id ) {
-            // Send a notification email to the admin
             send_admin_notification($booking_data);
-            // Do not send a user email now.
-            // User notification will be sent later when the booking is accepted or declined via the admin panel.
             wp_redirect( home_url('/booking-confirmation?booking_id=' . $booking_id) );
             exit;
         } else {

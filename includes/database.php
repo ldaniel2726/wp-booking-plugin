@@ -28,6 +28,7 @@ function bp_create_custom_tables() {
         service_id mediumint(9) NOT NULL,
         user_name varchar(255) NOT NULL,
         user_email varchar(255) NOT NULL,
+        phone varchar(30) DEFAULT '',
         booking_time datetime NOT NULL,
         status varchar(20) DEFAULT 'pending',
         PRIMARY KEY  (id),

@@ -6,6 +6,7 @@ function send_admin_notification($booking_details) {
     $message  = '<h2>Új foglalás érkezett</h2>';
     $message .= '<p><strong>Név:</strong> ' . esc_html($booking_details['name']) . '</p>';
     $message .= '<p><strong>Email cím:</strong> ' . esc_html($booking_details['email']) . '</p>';
+    $message .= '<p><strong>Telefonszám:</strong> ' . esc_html($booking_details['phone']) . '</p>';
     $message .= '<p><strong>Szolgáltatás azonosító:</strong> ' . intval($booking_details['service_id']) . '</p>';
     $message .= '<p><strong>Foglalás ideje:</strong> ' . esc_html($booking_details['booking_time']) . '</p>';
 
