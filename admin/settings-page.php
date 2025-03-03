@@ -1,12 +1,12 @@
 <?php
-// settings-page.php
 
-// Ensure the file is not accessed directly
+
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-// Function to display the settings page
+
 function booking_plugin_settings_page() {
     ?>
     <div class="wrap">
@@ -22,7 +22,7 @@ function booking_plugin_settings_page() {
     <?php
 }
 
-// Function to register settings
+
 function booking_plugin_register_settings() {
     register_setting( 'booking_plugin_options_group', 'booking_plugin_options' );
 
@@ -50,12 +50,12 @@ function booking_plugin_register_settings() {
     );
 }
 
-// Callback function for the time slots section
+
 function booking_plugin_time_slots_section_callback() {
     echo '<p>' . esc_html__( 'Itt tudod megadni az elérhető időpontokat és a foglalások közti szünet idejét.', 'booking-plugin' ) . '</p>';
 }
 
-// Callback function for the time slots field
+
 function booking_plugin_time_slots_callback() {
     $options = get_option( 'booking_plugin_options' );
     $time_slots = isset($options['time_slots']) ? $options['time_slots'] : '';
@@ -65,7 +65,7 @@ function booking_plugin_time_slots_callback() {
     <?php
 }
 
-// Callback function for the break duration field
+
 function booking_plugin_break_duration_callback() {
     $options = get_option( 'booking_plugin_options' );
     $break = isset($options['break_duration']) ? intval($options['break_duration']) : 0;

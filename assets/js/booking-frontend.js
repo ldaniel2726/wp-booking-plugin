@@ -3,7 +3,7 @@ jQuery(document).ready(function($) {
         var service = $('#service').val();
         var date = $('#date').val();
         
-        // Only perform AJAX if both service and date are selected
+        
         if ( service && date ) {
             $.ajax({
                 url: booking_plugin_ajax_object.ajax_url,

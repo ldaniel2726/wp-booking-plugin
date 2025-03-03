@@ -1,7 +1,7 @@
 <?php
-// booking-functions.php
 
-// Function to create a new booking
+
+
 function create_booking($data) {
     global $wpdb;
     $table_name = $wpdb->prefix . 'bp_bookings';
@@ -26,7 +26,7 @@ function create_booking($data) {
     return $wpdb->insert_id;
 }
 
-// Function to update a booking status
+
 function update_booking_status($booking_id, $status) {
     global $wpdb;
     $table_name = $wpdb->prefix . 'bp_bookings';
@@ -34,7 +34,7 @@ function update_booking_status($booking_id, $status) {
     $wpdb->update($table_name, array('status' => sanitize_text_field($status)), array('id' => intval($booking_id)));
 }
 
-// Function to delete a booking
+
 function delete_booking($booking_id) {
     global $wpdb;
     $table_name = $wpdb->prefix . 'bp_bookings';
@@ -42,7 +42,7 @@ function delete_booking($booking_id) {
     $wpdb->delete($table_name, array('id' => intval($booking_id)));
 }
 
-// Function to get all bookings
+
 function get_all_bookings() {
     global $wpdb;
     $table_name = $wpdb->prefix . 'bp_bookings';
@@ -50,7 +50,7 @@ function get_all_bookings() {
     return $wpdb->get_results("SELECT * FROM $table_name");
 }
 
-// Function to get bookings by status
+
 function get_bookings_by_status($status) {
     global $wpdb;
     $table_name = $wpdb->prefix . 'bp_bookings';
@@ -58,7 +58,7 @@ function get_bookings_by_status($status) {
     return $wpdb->get_results($wpdb->prepare("SELECT * FROM $table_name WHERE status = %s", $status));
 }
 
-// Function to check available time slots
+
 function check_available_slots($service_id, $date) {
     global $wpdb;
     $table_name = $wpdb->prefix . 'bp_bookings';
@@ -69,16 +69,16 @@ function check_available_slots($service_id, $date) {
 }
 
 function get_available_time_slots($service_id = null, $date = null) {
-    // If no date is provided, return an empty array
+    
     if (!$date) {
         return array();
     }
     
-    // Retrieve admin options
+    
     $options = get_option('booking_plugin_options');
     $time_slots_config = isset($options['time_slots']) ? $options['time_slots'] : '';
     
-    // Determine available hours for the day. Admin format: "Monday 09:00-17:00"
+    
     $available_hours = array();
     if (!empty($time_slots_config)) {
         $rules = explode(',', $time_slots_config);
@@ -93,7 +93,7 @@ function get_available_time_slots($service_id = null, $date = null) {
             }
         }
     }
-    // Fallback default hours if no configuration is provided
+    
     if (empty($available_hours)) {
         $available_hours = array(
             'Monday'    => array('start' => '09:00', 'end' => '17:00'),
@@ -106,21 +106,21 @@ function get_available_time_slots($service_id = null, $date = null) {
         );
     }
     
-    // Determine the day name for the given date
+    
     $day_of_week = date('l', strtotime($date));
     if (!isset($available_hours[$day_of_week])) {
         return array();
     }
     
-    // Set the timezone using WordPress setting or fallback to UTC
+    
     $timezone = new DateTimeZone( get_option('timezone_string') ?: 'UTC' );
     
-    // Set the available start and end times for the day
+    
     $start_available = new DateTime($date . ' ' . $available_hours[$day_of_week]['start'], $timezone);
     $end_available   = new DateTime($date . ' ' . $available_hours[$day_of_week]['end'], $timezone);
     
-    // Get the service duration (in minutes). If no service provided, return candidate slots every 30 minutes.
-    $service_duration = 30; // default duration if service is not provided
+    
+    $service_duration = 30; 
     if ($service_id) {
         $services = bp_get_services();
         foreach ($services as $s) {
@@ -131,27 +131,27 @@ function get_available_time_slots($service_id = null, $date = null) {
         }
     }
     
-    // Get the break duration (in minutes) from admin options, default to 0 if not set
+    
     $break_duration = isset($options['break_duration']) ? intval($options['break_duration']) : 0;
     $block_minutes = $service_duration + $break_duration;
     
-    // Loop from the available start time. Each appointment lasts for $service_duration 
-    // and has a following break of $break_duration minutes.
+    
+    
     $slots = array();
     $current = clone $start_available;
     while (true) {
-        // Calculate when the current appointment would end.
+        
         $appointment_end = clone $current;
         $appointment_end->modify("+{$service_duration} minutes");
         
-        // If the appointment end time is after available hours, break the loop.
+        
         if ($appointment_end > $end_available) {
             break;
         }
-        // Add the candidate slot (start time) to the list.
+        
         $slots[] = $current->format('H:i');
         
-        // Move current pointer by the total block time (duration + break)
+        
         $current->modify("+{$block_minutes} minutes");
     }
     

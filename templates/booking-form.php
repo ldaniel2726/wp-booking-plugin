@@ -2,52 +2,78 @@
     .booking-form {
         max-width: 500px;
         margin: 40px auto;
-        background: #fff;
-        padding: 20px 30px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        border-radius: 5px;
-        font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
+        background: #f9f9f9;
+        padding: 25px 30px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        border: 1px solid rgb(96, 97, 74);
+        font-family: "Arial", sans-serif;
     }
     .booking-form h2 {
         text-align: center;
         margin-bottom: 20px;
-        font-weight: normal;
-        color: #333;
+        font-weight: bold;
+        color: #4a4a4a;
     }
     .booking-field {
-        margin-bottom: 15px;
+        margin-bottom: 20px;
     }
     .booking-field label {
         display: block;
-        margin-bottom: 5px;
+        margin-bottom: 8px;
         font-weight: bold;
         font-size: 14px;
-        color: #555;
+        color: #333;
     }
     .booking-field input[type="text"],
     .booking-field input[type="email"],
     .booking-field input[type="date"],
     .booking-field select {
         width: 100%;
-        padding: 10px;
-        border: 1px solid #ddd;
-        border-radius: 3px;
+        padding: 12px;
+        border: 1px solid #bfbfbf;
+        border-radius: 5px;
         font-size: 14px;
         box-sizing: border-box;
+        background-color: #fff;
     }
+    .booking-field input[type="text"]:focus,
+    .booking-field input[type="email"]:focus,
+    .booking-field input[type="date"]:focus,
+    .booking-field select:focus {
+        border-color: #6c9e78;
+        outline: none;
+    }
+    
+    .booking-field select {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%236c9e78" d="M2 0L0 2h4z"/></svg>'); /* Custom arrow icon */
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        background-size: 10px;
+    }
+    
+    .booking-field select:hover {
+        cursor: pointer;
+    }
+
     .booking-field input[type="submit"] {
         width: 100%;
-        padding: 10px;
+        padding: 12px;
         border: none;
-        background: #0073aa;
+        background-color: rgb(96, 97, 74);
         color: #fff;
         font-size: 16px;
-        border-radius: 3px;
+        font-weight: bold;
+        border-radius: 5px;
         cursor: pointer;
-        transition: background 0.3s ease;
+        transition: background-color 0.3s ease, transform 0.2s ease;
     }
     .booking-field input[type="submit"]:hover {
-        background: #005177;
+        background-color: #557a5b;
+        transform: scale(1.02);
     }
 </style>
 

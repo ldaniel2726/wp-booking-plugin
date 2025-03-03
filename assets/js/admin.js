@@ -12,7 +12,7 @@ function validateBookingForm() {
         return false;
     }
 
-    // Egyszerű email ellenőrzés
+    
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(email)) {
         alert('Kérjük, adjon meg egy érvényes email címet.');

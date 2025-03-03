@@ -1,6 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) {
-    exit; // Közvetlen elérés megakadályozása
+    exit; 
 }
 
 class BookingPluginAdmin {
@@ -9,11 +9,11 @@ class BookingPluginAdmin {
         add_action( 'admin_menu', [ $this, 'add_admin_menu' ] );
         add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_scripts' ] );
 
-        // Foglalások műveletei
+        
         add_action( 'admin_post_update_booking_status', [ $this, 'handle_update_booking_status' ] );
         add_action( 'admin_post_delete_booking', [ $this, 'handle_delete_booking' ] );
         
-        // Szolgáltatások műveletei
+        
         add_action( 'admin_post_add_service', [ $this, 'handle_add_service' ] );
         add_action( 'admin_post_edit_service', [ $this, 'handle_edit_service' ] );
         add_action( 'admin_post_delete_service', [ $this, 'handle_delete_service' ] );
@@ -212,7 +212,7 @@ class BookingPluginAdmin {
         }
     }
 
-    // ---------- KEZELŐ FÜGGVÉNYEK ----------
+    
 
     public function handle_update_booking_status() {
         if ( ! current_user_can( 'manage_options' ) ) {
@@ -224,16 +224,16 @@ class BookingPluginAdmin {
         $booking_id = intval( $_POST['booking_id'] );
         $status = sanitize_text_field( $_POST['status'] );
     
-        // Update the booking status
+        
         bp_update_booking_status( $booking_id, $status );
     
-        // Retrieve the updated booking details
+        
         $booking = bp_get_booking( $booking_id );
         if ( ! $booking ) {
             wp_die( 'Foglalás nem található.' );
         }
         
-        // Prepare details for the email
+        
         $booking_details = array(
             'service_id'   => $booking->service_id,
             'booking_time' => $booking->booking_time,
@@ -241,7 +241,7 @@ class BookingPluginAdmin {
             'email'        => $booking->user_email,
         );
         
-        // Send user notification based on booking status
+        
         if ( $status === 'approved' ) {
             send_user_acceptance_email( $booking->user_email, $booking_details );
         } elseif ( $status === 'rejected' ) {
