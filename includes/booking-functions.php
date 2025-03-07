@@ -69,58 +69,42 @@ function check_available_slots($service_id, $date) {
 }
 
 function get_available_time_slots($service_id = null, $date = null) {
-    
+
     if (!$date) {
         return array();
     }
+
+    $availability = get_option('booking_plugin_availability', array());
     
-    
-    $options = get_option('booking_plugin_options');
-    $time_slots_config = isset($options['time_slots']) ? $options['time_slots'] : '';
-    
-    
-    $available_hours = array();
-    if (!empty($time_slots_config)) {
-        $rules = explode(',', $time_slots_config);
-        foreach ($rules as $rule) {
-            $rule = trim($rule);
-            if (preg_match('/^(\w+)\s+(\d{1,2}:\d{2})-(\d{1,2}:\d{2})$/', $rule, $matches)) {
-                $day = $matches[1];
-                $available_hours[$day] = array(
-                    'start' => $matches[2],
-                    'end'   => $matches[3],
-                );
-            }
-        }
-    }
-    
-    if (empty($available_hours)) {
-        $available_hours = array(
-            'Monday'    => array('start' => '09:00', 'end' => '17:00'),
-            'Tuesday'   => array('start' => '09:00', 'end' => '17:00'),
-            'Wednesday' => array('start' => '09:00', 'end' => '17:00'),
-            'Thursday'  => array('start' => '09:00', 'end' => '17:00'),
-            'Friday'    => array('start' => '09:00', 'end' => '17:00'),
-            'Saturday'  => array('start' => '10:00', 'end' => '15:00'),
-            'Sunday'    => array('start' => '10:00', 'end' => '15:00'),
-        );
-    }
-    
-    
-    $day_of_week = date('l', strtotime($date));
-    if (!isset($available_hours[$day_of_week])) {
+    $hungarian_days = array(
+        'Monday'    => 'Hétfő',
+        'Tuesday'   => 'Kedd',
+        'Wednesday' => 'Szerda',
+        'Thursday'  => 'Csütörtök',
+        'Friday'    => 'Péntek',
+        'Saturday'  => 'Szombat',
+        'Sunday'    => 'Vasárnap'
+    );
+    $eng_day = date('l', strtotime($date));
+    $day_of_week = isset($hungarian_days[$eng_day]) ? $hungarian_days[$eng_day] : $eng_day;
+
+    if (
+        empty($availability) ||
+        !isset($availability[$day_of_week]) ||
+        empty($availability[$day_of_week]['available'])
+    ) {
         return array();
     }
-    
-    
+
+    $start_time = $availability[$day_of_week]['start'];
+    $end_time   = $availability[$day_of_week]['end'];
+
     $timezone = new DateTimeZone( get_option('timezone_string') ?: 'UTC' );
-    
-    
-    $start_available = new DateTime($date . ' ' . $available_hours[$day_of_week]['start'], $timezone);
-    $end_available   = new DateTime($date . ' ' . $available_hours[$day_of_week]['end'], $timezone);
-    
-    
-    $service_duration = 30; 
+
+    $start_available = new DateTime($date . ' ' . $start_time, $timezone);
+    $end_available   = new DateTime($date . ' ' . $end_time, $timezone);
+
+    $service_duration = 30;
     if ($service_id) {
         $services = bp_get_services();
         foreach ($services as $s) {
@@ -130,31 +114,25 @@ function get_available_time_slots($service_id = null, $date = null) {
             }
         }
     }
-    
-    
+
+    $options = get_option('booking_plugin_options');
     $break_duration = isset($options['break_duration']) ? intval($options['break_duration']) : 0;
     $block_minutes = $service_duration + $break_duration;
-    
-    
-    
+
     $slots = array();
     $current = clone $start_available;
     while (true) {
-        
         $appointment_end = clone $current;
         $appointment_end->modify("+{$service_duration} minutes");
-        
-        
+
         if ($appointment_end > $end_available) {
             break;
         }
-        
+
         $slots[] = $current->format('H:i');
-        
-        
         $current->modify("+{$block_minutes} minutes");
     }
-    
+
     return $slots;
 }
 

@@ -36,7 +36,6 @@ function booking_plugin_register_settings() {
     add_settings_field(
         'booking_plugin_time_slots',
         __( 'Időpontok konfigurálása', 'booking-plugin' ),
-        'booking_plugin_time_slots_callback',
         'booking_plugin',
         'booking_plugin_time_slots_section'
     );
@@ -50,19 +49,81 @@ function booking_plugin_register_settings() {
     );
 }
 
+function booking_plugin_register_weekly_availability_settings() {
+    register_setting( 'booking_plugin_options_group', 'booking_plugin_availability' );
+
+    add_settings_section(
+        'booking_plugin_availability_section',
+        __( 'Heti elérhetőség', 'booking-plugin' ),
+        'booking_plugin_availability_section_callback',
+        'booking_plugin'
+    );
+
+    $days = array(
+        'Hétfő',
+        'Kedd',
+        'Szerda',
+        'Csütörtök',
+        'Péntek',
+        'Szombat',
+        'Vasárnap'
+    );
+
+    foreach ($days as $day) {
+        add_settings_field(
+            'booking_plugin_availability_' . strtolower($day),
+            sprintf( __( '%s', 'booking-plugin' ), $day ),
+            'booking_plugin_availability_field_callback',
+            'booking_plugin',
+            'booking_plugin_availability_section',
+            array( 'day' => $day )
+        );
+    }
+}
+
+function booking_plugin_availability_section_callback() {
+    echo '<p>' . esc_html__( 'Ha a jelölőnégyzet nincs bejelölve, a nap le van tiltva.', 'booking-plugin' ) . '</p>';
+}
+
+function booking_plugin_availability_field_callback($args) {
+    $day = $args['day'];
+    $options = get_option( 'booking_plugin_availability', array() );
+    $available = isset($options[$day]['available']) ? $options[$day]['available'] : 0;
+    $start = isset($options[$day]['start']) ? $options[$day]['start'] : '';
+    $end = isset($options[$day]['end']) ? $options[$day]['end'] : '';
+    ?>
+    <label>
+        <input type="checkbox" name="booking_plugin_availability[<?php echo esc_attr($day); ?>][available]" value="1" <?php checked(1, $available, true); ?>>
+        <?php esc_html_e('Elérhető', 'booking-plugin'); ?>
+    </label>
+    <br>
+    <label><?php esc_html_e('Kezdés idő:', 'booking-plugin'); ?>
+        <input type="time" name="booking_plugin_availability[<?php echo esc_attr($day); ?>][start]" value="<?php echo esc_attr($start); ?>" placeholder="HH:MM" pattern="[0-9]{2}:[0-9]{2}">
+    </label>
+    <label><?php esc_html_e('Befejezés idő:', 'booking-plugin'); ?>
+        <input type="time" name="booking_plugin_availability[<?php echo esc_attr($day); ?>][end]" value="<?php echo esc_attr($end); ?>" placeholder="HH:MM" pattern="[0-9]{2}:[0-9]{2}">
+    </label>
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            const checkbox = document.querySelector('input[name="booking_plugin_availability[<?php echo esc_js($day); ?>][available]"]');
+            const startInput = document.querySelector('input[name="booking_plugin_availability[<?php echo esc_js($day); ?>][start]"]');
+            const endInput = document.querySelector('input[name="booking_plugin_availability[<?php echo esc_js($day); ?>][end]"]');
+            function toggleFields() {
+                const disabled = !checkbox.checked;
+                startInput.disabled = disabled;
+                endInput.disabled = disabled;
+            }
+            checkbox.addEventListener('change', toggleFields);
+            toggleFields();
+        });
+    </script>
+    <?php
+}
+
+add_action( 'admin_init', 'booking_plugin_register_weekly_availability_settings' );
 
 function booking_plugin_time_slots_section_callback() {
     echo '<p>' . esc_html__( 'Itt tudod megadni az elérhető időpontokat és a foglalások közti szünet idejét.', 'booking-plugin' ) . '</p>';
-}
-
-
-function booking_plugin_time_slots_callback() {
-    $options = get_option( 'booking_plugin_options' );
-    $time_slots = isset($options['time_slots']) ? $options['time_slots'] : '';
-    ?>
-    <input type="text" name="booking_plugin_options[time_slots]" value="<?php echo esc_attr($time_slots); ?>" style="width:300px;">
-    <p class="description"><?php esc_html_e( 'Példa: Monday 12:00-18:00, Friday 11:00-17:00', 'booking-plugin' ); ?></p>
-    <?php
 }
 
 

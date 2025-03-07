@@ -25,6 +25,12 @@
         font-size: 14px;
         color: #333;
     }
+
+    .booking-field input[type="text"],
+    .booking-field input[type="email"] {
+        width: 100% !important;
+    }
+
     .booking-field input[type="text"],
     .booking-field input[type="email"],
     .booking-field input[type="date"],
@@ -37,6 +43,7 @@
         box-sizing: border-box;
         background-color: #fff;
     }
+    
     .booking-field input[type="text"]:focus,
     .booking-field input[type="email"]:focus,
     .booking-field input[type="date"]:focus,
