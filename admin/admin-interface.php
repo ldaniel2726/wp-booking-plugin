@@ -71,6 +71,11 @@ class BookingPluginAdmin {
         echo '<li><a href="' . admin_url( 'admin.php?page=manage-services' ) . '">Szolgáltatások Kezelése</a></li>';
         echo '<li><a href="' . admin_url( 'admin.php?page=booking-plugin-settings' ) . '">Foglalási Beállítások</a></li>';
         echo '</ul>';
+        
+        echo '<h2>Shortcode használata</h2>';
+        echo '<p>A foglalási űrlap megjelenítéséhez helyezze el a következő shortcode-ot egy oldal vagy bejegyzés tartalmába:</p>';
+        echo '<p><code>[booking_form]</code></p>';
+        
         echo '</div>';
     }
 
