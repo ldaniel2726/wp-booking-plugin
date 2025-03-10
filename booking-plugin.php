@@ -83,6 +83,25 @@ function booking_plugin_enqueue_frontend_scripts() {
 }
 add_action( 'wp_enqueue_scripts', 'booking_plugin_enqueue_frontend_scripts' );
 
+register_activation_hook( __FILE__, 'booking_plugin_activate' );
+register_deactivation_hook( __FILE__, 'booking_plugin_deactivate' );
+
+function booking_plugin_activate() {
+    if ( ! wp_next_scheduled( 'booking_plugin_reminder_event' ) ) {
+        wp_schedule_event( time(), 'hourly', 'booking_plugin_reminder_event' );
+    }
+    
+    global $wpdb;
+    $table = $wpdb->prefix . 'bp_bookings';
+    $column = $wpdb->get_results("SHOW COLUMNS FROM $table LIKE 'reminder_sent'");
+    if ( empty( $column ) ) {
+        $wpdb->query("ALTER TABLE $table ADD reminder_sent TINYINT(1) NOT NULL DEFAULT 0");
+    }
+}
+
+function booking_plugin_deactivate() {
+    wp_clear_scheduled_hook( 'booking_plugin_reminder_event' );
+}
 
 add_action('admin_post_nopriv_submit_booking','handle_booking_submission');
 add_action('admin_post_submit_booking','handle_booking_submission');
@@ -117,4 +136,6 @@ function handle_booking_submission() {
         wp_die('Invalid form submission.');
     }
 }
+
+require_once __DIR__ . '/booking-plugin-reminders.php';
 ?>
