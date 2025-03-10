@@ -43,7 +43,12 @@ if ( ! function_exists( 'send_booking_reminder_email' ) ) {
         $subject = 'Emlékeztető: Közelgő foglalás';
         $message = "Kedves Ügyfelünk,\n\nEz egy emlékeztető, hogy a foglalása hamarosan esedékes:\n\n" .
                    "Időpont: " . $booking->booking_time . "\n\nKöszönjük!";
-        wp_mail( $to, $subject, $message );
+                   
+        $headers = array(
+            'Content-Type: text/html; charset=UTF-8',
+            'From: Lélekutazás <wordpress@lelekutazas.hu>',
+        );
+        wp_mail( $to, $subject, $message, $headers );
     }
 }
 ?>

@@ -10,7 +10,10 @@ function send_admin_notification($booking_details) {
     $message .= '<p><strong>Szolgáltatás azonosító:</strong> ' . intval($booking_details['service_id']) . '</p>';
     $message .= '<p><strong>Foglalás ideje:</strong> ' . esc_html($booking_details['booking_time']) . '</p>';
 
-    $headers = array('Content-Type: text/html; charset=UTF-8');
+    $headers = array(
+        'Content-Type: text/html; charset=UTF-8',
+        'From: Lélekutazás <wordpress@lelekutazas.hu>',
+    );
     wp_mail($admin_email, $subject, $message, $headers);
 }
 
@@ -22,7 +25,10 @@ function send_user_acceptance_email($user_email, $booking_details) {
     $message .= '<p><strong>Foglalás ideje:</strong> ' . esc_html($booking_details['booking_time']) . '</p>';
     $message .= '<p>Köszönjük, hogy a mi szolgáltatásunkat választottad!</p>';
     
-    $headers = array('Content-Type: text/html; charset=UTF-8');
+    $headers = array(
+        'Content-Type: text/html; charset=UTF-8',
+        'From: Lélekutazás <wordpress@lelekutazas.hu>',
+    );
     wp_mail($user_email, $subject, $message, $headers);
 }
 
@@ -35,7 +41,10 @@ function send_user_decline_email($user_email, $booking_details) {
     $message .= '<p><strong>Foglalás ideje:</strong> ' . esc_html($booking_details['booking_time']) . '</p>';
     $message .= '<p>Köszönjük a megértésed.</p>';
     
-    $headers = array('Content-Type: text/html; charset=UTF-8');
+    $headers = array(
+        'Content-Type: text/html; charset=UTF-8',
+        'From: Lélekutazás <wordpress@lelekutazas.hu>',
+    );
     wp_mail($user_email, $subject, $message, $headers);
 }
 ?>
