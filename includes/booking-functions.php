@@ -125,6 +125,16 @@ function get_available_time_slots($service_id = null, $date = null) {
     $start_available = new DateTime($date . ' ' . $start_time, $timezone);
     $end_available   = new DateTime($date . ' ' . $end_time, $timezone);
 
+    $min_booking = new DateTime('now', $timezone);
+    $min_booking->modify('+48 hours');
+
+    if ($start_available->format('Y-m-d') < $min_booking->format('Y-m-d')) {
+        return array();
+    }
+    if ($start_available->format('Y-m-d') === $min_booking->format('Y-m-d') && $start_available < $min_booking) {
+        $start_available = clone $min_booking;
+    }
+
     $service_duration = 30;
     if ($service_id) {
         $services = bp_get_services();
