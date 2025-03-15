@@ -1,19 +1,31 @@
 <?php
 
-
-
 function create_booking($data) {
     global $wpdb;
     $table_name = $wpdb->prefix . 'bp_bookings';
+    
+    $booking_time = sanitize_text_field($data['booking_time']);
+    $service_id = intval($data['service_id']);
+    
+    $existing = $wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(*) FROM $table_name WHERE booking_time = %s AND service_id = %d",
+        $booking_time,
+        $service_id
+    ));
+    
+    if ($existing > 0) {
+        error_log('Booking creation failed: timeslot taken for ' . $booking_time);
+        return false;
+    }
 
     $result = $wpdb->insert(
         $table_name,
         array(
-            'service_id'   => intval($data['service_id']),
+            'service_id'   => $service_id,
             'user_name'    => sanitize_text_field($data['name']),
             'user_email'   => sanitize_email($data['email']),
             'phone'        => sanitize_text_field($data['phone']),
-            'booking_time' => sanitize_text_field($data['booking_time']),
+            'booking_time' => $booking_time,
             'status'       => 'pending'
         )
     );
@@ -65,6 +77,15 @@ function check_available_slots($service_id, $date) {
 
     $booked_slots = $wpdb->get_col($wpdb->prepare("SELECT booking_time FROM $table_name WHERE service_id = %d AND DATE(booking_time) = %s", $service_id, $date));
 
+    return $booked_slots;
+}
+
+function check_booked_slots($date) {
+    global $wpdb;
+    $table_name = $wpdb->prefix . 'bp_bookings';
+    $booked_slots = $wpdb->get_col(
+        $wpdb->prepare("SELECT booking_time FROM $table_name WHERE DATE(booking_time) = %s", $date)
+    );
     return $booked_slots;
 }
 
@@ -133,7 +154,18 @@ function get_available_time_slots($service_id = null, $date = null) {
         $current->modify("+{$block_minutes} minutes");
     }
 
-    return $slots;
+    $booked_slots_raw = check_booked_slots($date);
+    $booked_slots = array();
+    if ($booked_slots_raw) {
+        foreach ($booked_slots_raw as $booked_time) {
+            $booked_slots[] = date('H:i', strtotime($booked_time));
+        }
+    }
+    $available_slots = array_filter($slots, function($slot) use ($booked_slots) {
+        return !in_array($slot, $booked_slots);
+    });
+
+    return array_values($available_slots);
 }
 
 function bp_get_booking($booking_id) {
