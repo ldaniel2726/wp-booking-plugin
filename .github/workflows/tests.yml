@@ -20,5 +20,17 @@ jobs:
           coverage: none
       - name: Check PHP syntax
         run: git ls-files -z '*.php' | xargs -0 -n1 php -l
-      - name: Test booking availability
+      - name: Test booking workflows
         run: sh tests/run.sh
+      - name: Check client scripts
+        run: |
+          for script in assets/js/*.js; do node --check "$script"; done
+      - name: Verify the installable ZIP
+        run: ./scripts/package.sh
+      - name: Save plugin download
+        if: github.ref == 'refs/heads/main' && matrix.php == '8.4'
+        uses: actions/upload-artifact@v4
+        with:
+          name: booking-plugin-install
+          path: dist/booking-plugin-*.zip
+          if-no-files-found: error
