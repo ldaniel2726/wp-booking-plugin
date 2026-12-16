@@ -52,10 +52,21 @@
         service.addEventListener('change', load);
         date.addEventListener('change', load);
         retry.addEventListener('click', load);
-        time.addEventListener('change', () => { submit.disabled = !time.value; });
-        form.addEventListener('submit', event => {
-            if (time.disabled || !time.value) event.preventDefault();
+        time.addEventListener('change', () => {
+            submit.disabled = !time.value;
+            status.textContent = time.value
+                ? service.selectedOptions[0].text + ' · ' + date.value + ' · ' + time.value
+                : 'Válasszon időpontot.';
         });
+        form.addEventListener('submit', event => {
+            if (time.disabled || !time.value || submit.disabled) {
+                event.preventDefault();
+                return;
+            }
+            submit.disabled = true;
+            status.textContent = 'Foglalás elküldése…';
+        });
+        window.addEventListener('pageshow', event => { if (event.persisted) load(); });
         load();
     }
 

@@ -15,3 +15,5 @@ $html = ob_get_clean();
 preg_match_all( '/ id="([^"]+)"/', $html, $ids );
 check( count( array_unique( $ids[1] ) ) === 14, 'two shortcodes have distinct fields' );
 check( 2 === substr_count( $html, 'name="bp_booking_nonce"' ), 'each form includes its own nonce field' );
+check( 2 === substr_count( $html, 'Consultation (60 perc)' ) && ! strpos( $html, '(0 perc)' ), 'show only bookable service durations' );
+check( 2 === substr_count( $html, 'Europe/Budapest' ), 'site timezone included' );
