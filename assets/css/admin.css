@@ -29,3 +29,24 @@
 .bp-admin .page-numbers {
     padding: 6px;
 }
+.bp-admin .bp-stats {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 20px 0;
+    gap: 1rem;
+}
+.bp-admin .bp-stats a {
+    padding: 1rem 1.5rem;
+    background: white;
+    border: 1px solid #c3c4c7;
+    border-left: 4px solid currentColor;
+    text-decoration: none;
+}
+.bp-admin .bp-stats a:hover {
+    text-decoration: underline;
+}
+.bp-admin .bp-stats strong {
+    display: block;
+    font-size: 1.8rem;
+    line-height: 1.4;
+}

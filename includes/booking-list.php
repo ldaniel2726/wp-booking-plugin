@@ -31,3 +31,13 @@ function bp_booking_page( $status, $date, $page ) {
     ) );
     return compact( 'bookings', 'page', 'pages' );
 }
+
+function bp_booking_totals( $today ) {
+    global $wpdb;
+    return $wpdb->get_row( $wpdb->prepare(
+        "SELECT COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending,
+                COUNT(CASE WHEN status = 'approved' AND booking_time >= %s AND booking_time < %s THEN 1 END) AS today
+         FROM {$wpdb->prefix}bp_bookings WHERE status IN ('pending', 'approved')",
+        $today->format( 'Y-m-d 00:00:00' ), $today->modify( '+1 day' )->format( 'Y-m-d 00:00:00' )
+    ) );
+}
