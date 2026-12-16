@@ -81,7 +81,7 @@ function bp_weekdays() {
 
 function get_available_time_slots( $service_id = null, $date = null ) {
     $day = bp_parse_local_time( (string) $date, 'Y-m-d' );
-    if ( ! $day || ! $service_id ) {
+    if ( ! $day || ! $service_id || in_array( $date, get_option( 'bp_closed_dates', array() ), true ) ) {
         return array();
     }
     $days = bp_weekdays();
