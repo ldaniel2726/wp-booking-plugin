@@ -2,7 +2,11 @@
 
 A Hungarian appointment form and admin dashboard for a business with one shared calendar. Visitors choose a service and a time. Staff approve or reject requests and the plugin sends email notifications.
 
-[Download the installable ZIP](https://github.com/ldaniel2726/wp-booking-plugin/releases/latest/download/booking-plugin-1.3.zip)
+## Install version 1.4
+
+Open the latest successful [main build](https://github.com/ldaniel2726/wp-booking-plugin/actions/workflows/tests.yml?query=branch%3Amain) while signed in to GitHub. Download the **booking-plugin-install** artifact and extract it once. Upload the inner **booking-plugin-1.4.zip** to WordPress. If the artifact has expired, [build the ZIP locally](#build-an-installable-zip).
+
+[Previous release (1.3)](https://github.com/ldaniel2726/wp-booking-plugin/releases/download/v1.3/booking-plugin-1.3.zip)
 
 ## Screenshots
 
@@ -14,29 +18,34 @@ The plugin views below use fictional appointments and sample services. WordPress
 
 ## Set up a site
 
-1. Upload the release ZIP under **Plugins → Add New → Upload Plugin** and activate **Booking Plugin**. Use WordPress 5.3 or later with MySQL or MariaDB supporting named locks.
+1. Upload the plugin ZIP under **Plugins → Add New → Upload Plugin** and activate **Booking Plugin**. Use WordPress 5.3 or later with MySQL or MariaDB supporting named locks.
 2. Set the site timezone in WordPress. Add services and their durations in minutes under **Szolgáltatások**.
-3. In **Beállítások**, enable each working day, set its opening and closing times and choose a break between appointments.
+3. In **Beállítások**, enable each working day, set its opening and closing times and choose a break between appointments. Set the minimum notice (0–720 hours, default 48). Enter one closure date per line, for example `2031-01-06`. Closures stop new requests and keep existing bookings.
 4. Insert the `[booking_form]` shortcode on the booking page. Create a confirmation page at `/booking-confirmation/` for the post-submit redirect.
-5. Configure site email and WP-Cron for notifications and reminders.
+5. Configure site email and WP-Cron. The hourly reminder task picks up approved appointments within 25 hours, including requests approved late. If WordPress rejects a send, the next run can retry before the appointment. Acceptance by the mail system does not guarantee delivery.
+6. Exclude the booking page from long-lived HTML caches so its submission nonce and earliest date stay current.
+
+## Managing bookings
+
+The dashboard links to pending requests and today's approved appointments in the site timezone. Filter by day and status under **Foglalások Kezelése**. Each page shows up to 25 records. Services referenced by bookings, including rejected ones, cannot be deleted. Deleting a booking permanently removes its record.
 
 ## Availability rules
 
 All services share one calendar. A pending or approved appointment occupies the full service duration plus the configured break. Rejected requests release their time. With no break, a booking from 09:00 to 10:00 permits a new start at 10:00. A 09:30 start would overlap.
 
-The [slot generator](includes/availability.php) starts at opening time and advances by the selected service duration plus the break. Each service must finish by closing time. New bookings require 48 hours of notice in the site timezone. Approving an existing request checks conflicts again without imposing another notice period.
+The [slot generator](includes/availability.php) starts at opening time and advances by the selected service duration plus the break. Each service must finish by closing time. The default 48 hours are measured in elapsed time across daylight saving changes. Approving an existing request checks conflicts again without imposing another notice period.
 
 The plugin stores services in `{prefix}bp_services` and appointments in `{prefix}bp_bookings`. Availability uses the current service durations and break setting. Review upcoming appointments before changing these settings. Each write that reserves a slot rechecks availability under a MySQL advisory lock shared by the site.
 
 ## Test locally
 
-Run the regression suite with PHP CLI and PDO SQLite.
+Run the regression suite with PHP CLI and PDO SQLite. CI runs PHP 8.2 and 8.4.
 
 ```sh
 sh tests/run.sh
 ```
 
-The tests use an in-memory database, a fixed clock and stand-ins for WordPress and the advisory lock. To verify the complete flow on a test site, open the same slot in two tabs, book it in one and submit the stale form in the other. Only one request should be saved. Reject it, reserve the time again, then verify that the original request cannot be approved over the replacement.
+The tests cover availability, closures, settings, service history, forms, dashboard queries and email retries. They use an in-memory database, a fixed clock and stand-ins for WordPress and the advisory lock. To verify the complete flow on a test site, open the same slot in two tabs, book it in one and submit the stale form in the other. Only one request should be saved. Reject it, reserve the time again, then verify that the original request cannot be approved over the replacement.
 
 ## Build an installable ZIP
 
