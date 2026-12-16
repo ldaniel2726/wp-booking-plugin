@@ -127,6 +127,7 @@
         </select>
     </div>
     
+    <?php wp_nonce_field( 'bp_submit_booking', 'bp_booking_nonce', false ); ?>
     <input type="hidden" name="action" value="submit_booking">
     
     <div class="booking-field">
