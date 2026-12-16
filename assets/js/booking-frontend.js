@@ -1,43 +1,63 @@
-jQuery(document).ready(function($) {
-    function loadAvailableSlots() {
-        var service = $('#service').val();
-        var date = $('#date').val();
-        
-        
-        if ( service && date ) {
-            $.ajax({
-                url: booking_plugin_ajax_object.ajax_url,
-                type: 'POST',
-                dataType: 'json',
-                data: {
-                    action: 'get_available_time_slots',
-                    service: service,
-                    date: date
-                },
-                success: function(response) {
-                    var $timeSelect = $('#time');
-                    $timeSelect.empty();
-                    if ( response.success && response.data.length ) {
-                        $.each(response.data, function(index, slot) {
-                            $timeSelect.append($('<option>', { 
-                                value: slot,
-                                text : slot 
-                            }));
-                        });
-                    } else {
-                        $timeSelect.append($('<option>', { 
-                            value: '',
-                            text : 'Nincs elérhető időpont' 
-                        }));
-                    }
-                    console.log('Available slots loaded:', response);
-                },
-                error: function(xhr, status, error) {
-                    console.error('AJAX error:', error);
-                }
-            });
+(() => {
+    function attach(form) {
+        const { service, date, time } = form.elements;
+        const submit = form.querySelector('[type=submit]');
+        const status = form.querySelector('[data-slot-status]');
+        const retry = form.querySelector('[data-retry]');
+        let request;
+
+        function reset(message) {
+            time.replaceChildren(new Option(message, ''));
+            time.disabled = true;
+            submit.disabled = true;
+            status.textContent = message;
         }
+
+        async function load() {
+            if (request) request.abort();
+            retry.hidden = true;
+            if (!service.value || !date.value || !date.validity.valid) {
+                reset('Válasszon szolgáltatást és dátumot.');
+                return;
+            }
+            reset('Időpontok betöltése…');
+            const controller = new AbortController();
+            request = controller;
+            try {
+                const response = await fetch(booking_plugin_ajax_object.ajax_url, {
+                    method: 'POST',
+                    signal: controller.signal,
+                    body: new URLSearchParams({
+                        action: 'get_available_time_slots', service: service.value, date: date.value
+                    })
+                });
+                const result = await response.json();
+                if (controller.signal.aborted) return;
+                if (!response.ok || !result.success || !Array.isArray(result.data)) throw new Error();
+                if (!result.data.length) {
+                    reset('Erre a napra nincs szabad időpont.');
+                    return;
+                }
+                time.replaceChildren(new Option('Válasszon időpontot', ''));
+                for (const slot of result.data) time.add(new Option(slot, slot));
+                time.disabled = false;
+                status.textContent = result.data.length + ' szabad időpont.';
+            } catch {
+                if (controller.signal.aborted) return;
+                reset('Az időpontok betöltése nem sikerült.');
+                retry.hidden = false;
+            }
+        }
+
+        service.addEventListener('change', load);
+        date.addEventListener('change', load);
+        retry.addEventListener('click', load);
+        time.addEventListener('change', () => { submit.disabled = !time.value; });
+        form.addEventListener('submit', event => {
+            if (time.disabled || !time.value) event.preventDefault();
+        });
+        load();
     }
 
-    $('#service, #date').on('change', loadAvailableSlots);
-});
+    document.querySelectorAll('form[data-bp-form]').forEach(attach);
+})();
