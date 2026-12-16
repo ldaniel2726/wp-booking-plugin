@@ -1,34 +1,29 @@
 # Booking Plugin for WordPress
 
-## Description
-The Booking Plugin is a simple and user-friendly solution for managing appointments and services on your WordPress site. It allows users to book appointments easily while providing administrators with the tools to manage bookings and services effectively.
+A Hungarian appointment form and admin dashboard for a business with one shared calendar. Visitors choose a service and a time. Staff approve or reject requests and the plugin sends email notifications.
 
-## Features
-- Fully localized in Hungarian for both the admin panel and user interface.
-- Configurable appointment booking system with customizable settings.
-- Management of services with different durations.
-- Admin approval system for all bookings.
-- Email notifications for both admins and users regarding booking confirmations.
+## Set up a site
 
-## Installation
-1. Download the plugin files.
-2. Upload the `booking-plugin` folder to the `/wp-content/plugins/` directory.
-3. Activate the plugin through the 'Plugins' menu in WordPress.
-4. Configure the settings from the admin panel.
+1. Copy the plugin directory to `wp-content/plugins/booking-plugin` and activate **Booking Plugin**. Use WordPress 5.3 or later with MySQL or MariaDB supporting named locks.
+2. Set the site timezone in WordPress. Add services and their durations in minutes under **Szolgáltatások**.
+3. In **Beállítások**, enable each working day, set its opening and closing times and choose a break between appointments.
+4. Insert the `[booking_form]` shortcode on the booking page. Create a confirmation page at `/booking-confirmation/` for the post-submit redirect.
+5. Configure site email and WP-Cron for notifications and reminders.
 
-## Usage
-- Navigate to the Booking Plugin settings page to configure available time slots and services.
-- Use the provided booking form template to allow users to make appointments.
-- Monitor and manage bookings through the admin interface.
+## Availability rules
 
-## Database Structure
-The plugin creates custom database tables for managing services and bookings:
-- **Services Table**: Stores information about the services offered, including duration.
-- **Bookings Table**: Stores user bookings and their statuses.
-- **Available Time Slots Table**: Manages available and booked time slots.
+All services share one calendar. A pending or approved appointment occupies the full service duration plus the configured break. Rejected requests release their time. With no break, a booking from 09:00 to 10:00 permits a new start at 10:00. A 09:30 start would overlap.
 
-## Support
-For support, please contact the plugin developer or check the plugin's GitHub repository for issues and updates.
+The [slot generator](includes/availability.php) starts at opening time and advances by the selected service duration plus the break. Each service must finish by closing time. New bookings require 48 hours of notice in the site timezone. Approving an existing request checks conflicts again without imposing another notice period.
 
-## License
-This plugin is licensed under the GPL v2 or later.
+The plugin stores services in `{prefix}bp_services` and appointments in `{prefix}bp_bookings`. Availability uses the current service durations and break setting. Review upcoming appointments before changing these settings. Each write that reserves a slot rechecks availability under a MySQL advisory lock shared by the site.
+
+## Test locally
+
+Run the regression suite with PHP CLI and PDO SQLite.
+
+```sh
+php tests/availability.php
+```
+
+The tests use an in-memory database, a fixed clock and stand-ins for WordPress and the advisory lock. To verify the complete flow on a test site, open the same slot in two tabs, book it in one and submit the stale form in the other. Only one request should be saved. Reject it, reserve the time again, then verify that the original request cannot be approved over the replacement.

@@ -130,7 +130,7 @@ function handle_booking_submission() {
             wp_redirect( home_url('/booking-confirmation?booking_id=' . $booking_id) );
             exit;
         } else {
-            wp_die('Booking creation failed.');
+            wp_die( 'A foglalás sikertelen. Frissítsd az időpontokat, majd próbáld újra.', '', array( 'back_link' => true ) );
         }
     } else {
         wp_die('Invalid form submission.');
