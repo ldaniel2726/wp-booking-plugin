@@ -34,6 +34,13 @@ function booking_plugin_register_settings() {
         'booking_plugin'
     );
 
+    register_setting( 'booking_plugin_options_group', 'bp_closed_dates', 'bp_validate_closed_dates' );
+    add_settings_field( 'bp_closed_dates', 'Zárva tartási napok', function () {
+        $dates = get_option( 'bp_closed_dates', array() );
+        echo '<textarea name="bp_closed_dates" aria-label="Zárva tartási napok" rows="5" placeholder="2031-01-01">' . esc_textarea( implode( "\n", $dates ) ) . '</textarea>';
+        echo '<p class="description">Soronként egy dátum (ÉÉÉÉ-HH-NN). A már rögzített foglalások megmaradnak.</p>';
+    }, 'booking_plugin', 'booking_plugin_time_slots_section' );
+
     add_settings_field( 'bp_notice_hours', 'Minimális előfoglalási idő (óra)', function () {
         echo '<input type="number" aria-label="Előfoglalási idő órában" name="booking_plugin_options[notice_hours]" min="0" max="720" required value="' . esc_attr( bp_notice_hours() ) . '">';
     }, 'booking_plugin', 'booking_plugin_time_slots_section' );
@@ -165,4 +172,23 @@ function bp_validate_week( $input ) {
         $week[ $day ] = array( 'available' => 1, 'start' => $start, 'end' => $end );
     }
     return $week;
+}
+
+function bp_validate_closed_dates( $input ) {
+    // WordPress may call the sanitizer twice while creating an option.
+    $lines = is_array( $input ) ? $input : preg_split( '/\\R/', (string) $input );
+    $dates = array();
+    foreach ( $lines as $line ) {
+        $date = is_string( $line ) ? trim( $line ) : null;
+        if ( '' === $date ) {
+            continue;
+        }
+        if ( ! $date || ! bp_parse_local_time( $date, 'Y-m-d' ) ) {
+            add_settings_error( 'bp_closed_dates', 'invalid_date', 'Érvénytelen zárva tartási nap. A korábbi lista megmaradt.' );
+            return get_option( 'bp_closed_dates', array() );
+        }
+        $dates[] = $date;
+    }
+    sort( $dates );
+    return array_values( array_unique( $dates ) );
 }
