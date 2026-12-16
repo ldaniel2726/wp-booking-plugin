@@ -92,7 +92,7 @@ function get_available_time_slots( $service_id = null, $date = null ) {
     }
     $start = bp_parse_local_time( $date . ' ' . $hours['start'], 'Y-m-d H:i' );
     $end = bp_parse_local_time( $date . ' ' . $hours['end'], 'Y-m-d H:i' );
-    $earliest = current_datetime()->add( new DateInterval( 'PT48H' ) );
+    $earliest = bp_earliest_start();
     if ( ! $start || ! $end || $start >= $end || $end <= $earliest ) {
         return array();
     }
@@ -101,7 +101,7 @@ function get_available_time_slots( $service_id = null, $date = null ) {
         return array();
     }
 
-    // Keep the grid anchored to opening time as the 48-hour cutoff advances.
+    // Keep the grid anchored to opening time as the notice cutoff advances.
     $slots = array();
     $step = new DateInterval( 'PT' . $calendar['step'] . 'M' );
     $duration = new DateInterval( 'PT' . $calendar['duration'] . 'M' );
@@ -111,4 +111,14 @@ function get_available_time_slots( $service_id = null, $date = null ) {
         }
     }
     return array_values( array_unique( $slots ) );
+}
+
+function bp_notice_hours() {
+    $options = get_option( 'booking_plugin_options', array() );
+    $hours = (int) ( $options['notice_hours'] ?? 48 );
+    return $hours >= 0 && $hours <= 720 ? $hours : 48;
+}
+
+function bp_earliest_start() {
+    return current_datetime()->add( new DateInterval( 'PT' . bp_notice_hours() . 'H' ) );
 }

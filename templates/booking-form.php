@@ -117,7 +117,7 @@
     
     <div class="booking-field">
         <label for="date"><?php _e('Dátum', 'booking-plugin'); ?>:</label>
-        <input type="date" id="date" name="date" required min="<?php echo esc_attr( current_datetime()->add( new DateInterval( 'PT48H' ) )->format( 'Y-m-d' ) ); ?>">
+        <input type="date" id="date" name="date" required min="<?php echo esc_attr( bp_earliest_start()->format( 'Y-m-d' ) ); ?>">
     </div>
     
     <div class="booking-field">

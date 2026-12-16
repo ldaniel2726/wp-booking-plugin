@@ -34,6 +34,10 @@ function booking_plugin_register_settings() {
         'booking_plugin'
     );
 
+    add_settings_field( 'bp_notice_hours', 'Minimális előfoglalási idő (óra)', function () {
+        echo '<input type="number" aria-label="Előfoglalási idő órában" name="booking_plugin_options[notice_hours]" min="0" max="720" required value="' . esc_attr( bp_notice_hours() ) . '">';
+    }, 'booking_plugin', 'booking_plugin_time_slots_section' );
+
     add_settings_field(
         'booking_plugin_break_duration',
         __( 'Szünet Hossza (perc)', 'booking-plugin' ),
@@ -131,6 +135,13 @@ function bp_validate_options( $input ) {
         add_settings_error( 'booking_plugin_options', 'invalid_break', 'A szünet 0 és 1440 perc közötti egész szám legyen.' );
         return $old;
     }
+    $hours = filter_var( $input['notice_hours'] ?? bp_notice_hours(), FILTER_VALIDATE_INT,
+        array( 'options' => array( 'min_range' => 0, 'max_range' => 720 ) ) );
+    if ( false === $hours ) {
+        add_settings_error( 'booking_plugin_options', 'invalid_notice', 'Az előfoglalási idő 0 és 720 óra közötti egész szám legyen.' );
+        return $old;
+    }
+    $old['notice_hours'] = $hours;
     $old['break_duration'] = $break;
     return $old;
 }
