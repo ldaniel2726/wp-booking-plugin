@@ -4,6 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class BookingPluginAdmin {
+    private $screens = array();
 
     public function __construct() {
         add_action( 'admin_menu', [ $this, 'add_admin_menu' ] );
@@ -20,7 +21,7 @@ class BookingPluginAdmin {
     }
 
     public function add_admin_menu() {
-        add_menu_page(
+        $this->screens[] = add_menu_page(
             'Foglalási Bővítmény',
             'Foglalási Bővítmény',
             'manage_options',
@@ -30,7 +31,7 @@ class BookingPluginAdmin {
             6
         );
 
-        add_submenu_page(
+        $this->screens[] = add_submenu_page(
             'booking-plugin',
             'Foglalások Kezelése',
             'Foglalások Kezelése',
@@ -39,7 +40,7 @@ class BookingPluginAdmin {
             [ $this, 'manage_bookings' ]
         );
 
-        add_submenu_page(
+        $this->screens[] = add_submenu_page(
             'booking-plugin',
             'Szolgáltatások Kezelése',
             'Szolgáltatások Kezelése',
@@ -48,7 +49,7 @@ class BookingPluginAdmin {
             [ $this, 'manage_services' ]
         );
 
-        add_submenu_page(
+        $this->screens[] = add_submenu_page(
             'booking-plugin',
             'Foglalási Beállítások',
             'Foglalási Beállítások',
@@ -58,13 +59,18 @@ class BookingPluginAdmin {
         );
     }
 
-    public function enqueue_scripts() {
-        wp_enqueue_style( 'booking-plugin-admin-style', plugins_url( '../assets/css/admin.css', __FILE__ ) );
-        wp_enqueue_script( 'booking-plugin-admin-script', plugins_url( '../assets/js/admin.js', __FILE__ ), [ 'jquery' ], null, true );
+    public function enqueue_scripts( $hook ) {
+        if ( ! in_array( $hook, $this->screens, true ) ) {
+            return;
+        }
+        wp_enqueue_style( 'booking-plugin-admin-style', BOOKING_PLUGIN_URL . 'assets/css/admin.css',
+            array(), filemtime( BOOKING_PLUGIN_DIR . 'assets/css/admin.css' ) );
+        wp_enqueue_script( 'booking-plugin-admin-script', BOOKING_PLUGIN_URL . 'assets/js/admin.js',
+            array(), filemtime( BOOKING_PLUGIN_DIR . 'assets/js/admin.js' ), true );
     }
 
     public function admin_dashboard() {
-        echo '<div class="container">';
+        echo '<div class="wrap bp-admin">';
         echo '<h1>Foglalási Bővítmény Vezérlőpult</h1>';
         echo '<ul>';
         echo '<li><a href="' . admin_url( 'admin.php?page=manage-bookings' ) . '">Foglalások Kezelése</a></li>';
@@ -80,13 +86,13 @@ class BookingPluginAdmin {
     }
 
     public function manage_bookings() {
-        echo '<div class="container">';
+        echo '<div class="wrap bp-admin">';
         echo '<h1>Foglalások Kezelése</h1>';
 
         $bookings = bp_get_bookings();
 
         if ( $bookings ) {
-            echo '<table class="table">';
+            echo '<table class="widefat striped bp-table">';
             echo '<tr>';
             echo '<th>ID</th>';
             echo '<th>Szolgáltatás</th>';
@@ -142,17 +148,17 @@ class BookingPluginAdmin {
     }
 
     public function manage_services() {
-        echo '<div class="container">';
+        echo '<div class="wrap bp-admin">';
         echo '<h1>Szolgáltatások Kezelése</h1>';
 
         if ( isset( $_GET['message'] ) ) {
             $message = sanitize_text_field( $_GET['message'] );
             if ( $message === 'service_added' ) {
-                echo '<div class="alert alert-success">Új szolgáltatás sikeresen hozzáadva.</div>';
+                echo '<div class="notice notice-success inline">Új szolgáltatás sikeresen hozzáadva.</div>';
             } elseif ( $message === 'service_updated' ) {
-                echo '<div class="alert alert-success">Szolgáltatás sikeresen frissítve.</div>';
+                echo '<div class="notice notice-success inline">Szolgáltatás sikeresen frissítve.</div>';
             } elseif ( $message === 'service_deleted' ) {
-                echo '<div class="alert alert-success">Szolgáltatás sikeresen törölve.</div>';
+                echo '<div class="notice notice-success inline">Szolgáltatás sikeresen törölve.</div>';
             }
         }
 
@@ -171,7 +177,7 @@ class BookingPluginAdmin {
 
         $services = bp_get_services();
         if ( $services ) {
-            echo '<table class="table" style="margin-top:20px;">';
+            echo '<table class="widefat striped bp-table" style="margin-top:20px;">';
             echo '<tr>';
             echo '<th>ID</th>';
             echo '<th>Név</th>';
@@ -213,7 +219,7 @@ class BookingPluginAdmin {
         if ( function_exists( 'booking_plugin_settings_page' ) ) {
             booking_plugin_settings_page();
         } else {
-            echo '<div class="container"><p>Beállítási oldal nem érhető el.</p></div>';
+            echo '<div class="wrap bp-admin"><p>Beállítási oldal nem érhető el.</p></div>';
         }
     }
 
