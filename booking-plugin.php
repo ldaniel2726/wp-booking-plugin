@@ -47,6 +47,7 @@ function booking_plugin_enqueue_admin_scripts() {
 
 
 function booking_form_shortcode() {
+    booking_plugin_enqueue_frontend_scripts();
     ob_start();
     include BOOKING_PLUGIN_DIR . 'templates/booking-form.php';
     return ob_get_clean();
@@ -68,11 +69,14 @@ add_action( 'wp_ajax_nopriv_get_available_time_slots', 'booking_plugin_get_avail
 
 
 function booking_plugin_enqueue_frontend_scripts() {
+    if ( wp_script_is( 'booking-plugin-frontend-js', 'enqueued' ) ) {
+        return;
+    }
     wp_enqueue_script(
         'booking-plugin-frontend-js',
         BOOKING_PLUGIN_URL . 'assets/js/booking-frontend.js',
-        array( 'jquery' ),
-        null,
+        array(),
+        filemtime( BOOKING_PLUGIN_DIR . 'assets/js/booking-frontend.js' ),
         true
     );
     wp_localize_script(
@@ -81,7 +85,7 @@ function booking_plugin_enqueue_frontend_scripts() {
         array( 'ajax_url' => admin_url( 'admin-ajax.php' ) )
     );
 }
-add_action( 'wp_enqueue_scripts', 'booking_plugin_enqueue_frontend_scripts' );
+
 
 register_activation_hook( __FILE__, 'booking_plugin_activate' );
 register_deactivation_hook( __FILE__, 'booking_plugin_deactivate' );

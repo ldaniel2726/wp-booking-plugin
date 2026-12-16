@@ -84,27 +84,28 @@
     }
 </style>
 
-<form id="booking-form" class="booking-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+<?php $form_id = wp_unique_id( 'bp-form-' ); ?>
+<form id="<?php echo esc_attr( $form_id ); ?>" data-bp-form class="booking-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
     <h2><?php _e('Időpontfoglalás', 'booking-plugin'); ?></h2>
     
     <div class="booking-field">
-        <label for="name"><?php _e('Név', 'booking-plugin'); ?>:</label>
-        <input type="text" id="name" name="name" required>
+        <label for="<?php echo esc_attr( $form_id ); ?>-name"><?php _e('Név', 'booking-plugin'); ?>:</label>
+        <input type="text" id="<?php echo esc_attr( $form_id ); ?>-name" name="name" required>
     </div>
     
     <div class="booking-field">
-        <label for="email"><?php _e('Email cím', 'booking-plugin'); ?>:</label>
-        <input type="email" id="email" name="email" required>
+        <label for="<?php echo esc_attr( $form_id ); ?>-email"><?php _e('Email cím', 'booking-plugin'); ?>:</label>
+        <input type="email" id="<?php echo esc_attr( $form_id ); ?>-email" name="email" required>
     </div>
 
     <div class="booking-field">
-        <label for="phone"><?php _e('Telefonszám', 'booking-plugin'); ?>:</label>
-        <input type="text" id="phone" name="phone" required>
+        <label for="<?php echo esc_attr( $form_id ); ?>-phone"><?php _e('Telefonszám', 'booking-plugin'); ?>:</label>
+        <input type="text" id="<?php echo esc_attr( $form_id ); ?>-phone" name="phone" required>
     </div>
     
     <div class="booking-field">
-        <label for="service"><?php _e('Szolgáltatás', 'booking-plugin'); ?>:</label>
-        <select id="service" name="service" required>
+        <label for="<?php echo esc_attr( $form_id ); ?>-service"><?php _e('Szolgáltatás', 'booking-plugin'); ?>:</label>
+        <select id="<?php echo esc_attr( $form_id ); ?>-service" name="service" required>
             <option value=""><?php _e('Válasszon szolgáltatást', 'booking-plugin'); ?></option>
             <?php
             $services = bp_get_services();
@@ -116,21 +117,23 @@
     </div>
     
     <div class="booking-field">
-        <label for="date"><?php _e('Dátum', 'booking-plugin'); ?>:</label>
-        <input type="date" id="date" name="date" required min="<?php echo esc_attr( bp_earliest_start()->format( 'Y-m-d' ) ); ?>">
+        <label for="<?php echo esc_attr( $form_id ); ?>-date"><?php _e('Dátum', 'booking-plugin'); ?>:</label>
+        <input type="date" id="<?php echo esc_attr( $form_id ); ?>-date" name="date" required min="<?php echo esc_attr( bp_earliest_start()->format( 'Y-m-d' ) ); ?>">
     </div>
     
     <div class="booking-field">
-        <label for="time"><?php _e('Időpont', 'booking-plugin'); ?>:</label>
-        <select id="time" name="time" required>
+        <label for="<?php echo esc_attr( $form_id ); ?>-time"><?php _e('Időpont', 'booking-plugin'); ?>:</label>
+        <select id="<?php echo esc_attr( $form_id ); ?>-time" name="time" required disabled>
             <option value=""><?php _e('Először válasszon szolgáltatást és dátumot', 'booking-plugin'); ?></option>
         </select>
     </div>
     
-    <?php wp_nonce_field( 'bp_submit_booking', 'bp_booking_nonce', false ); ?>
+    <p role="status" data-slot-status></p>
+    <button type="button" data-retry hidden>Újrapróbálkozás</button>
+    <input type="hidden" name="bp_booking_nonce" value="<?php echo esc_attr( wp_create_nonce( 'bp_submit_booking' ) ); ?>">
     <input type="hidden" name="action" value="submit_booking">
     
     <div class="booking-field">
-        <input type="submit" value="<?php _e('Foglalás', 'booking-plugin'); ?>">
+        <input type="submit" disabled value="<?php _e('Foglalás', 'booking-plugin'); ?>">
     </div>
 </form>
