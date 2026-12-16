@@ -320,7 +320,9 @@ class BookingPluginAdmin {
         }
         $service_id = intval( $_POST['service_id'] );
         if ( $service_id ) {
-            bp_delete_service( $service_id );
+            if ( ! bp_delete_service( $service_id ) ) {
+                wp_die( 'A szolgáltatás nem törölhető. Ellenőrizd a hozzá tartozó foglalásokat.', '', array( 'back_link' => true ) );
+            }
             wp_redirect( admin_url( 'admin.php?page=manage-services&message=service_deleted' ) );
             exit;
         } else {
