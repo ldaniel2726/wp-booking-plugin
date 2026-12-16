@@ -66,11 +66,22 @@ function bp_get_services() {
     return $wpdb->get_results( "SELECT * FROM $table_name" );
 }
 
-function bp_delete_service( $id ) {
+function bp_service_has_bookings( $id ) {
     global $wpdb;
-    $table_name = $wpdb->prefix . 'bp_services';
+    $row = $wpdb->get_row( $wpdb->prepare(
+        "SELECT id FROM {$wpdb->prefix}bp_bookings WHERE service_id = %d LIMIT 1", $id
+    ) );
+    return $wpdb->last_error || $row;
+}
 
-    return $wpdb->delete( $table_name, array( 'id' => $id ) );
+function bp_delete_service( $id ) {
+    return bp_with_calendar_lock( function () use ( $id ) {
+        global $wpdb;
+        if ( bp_service_has_bookings( $id ) ) {
+            return false;
+        }
+        return $wpdb->delete( $wpdb->prefix . 'bp_services', array( 'id' => $id ) );
+    } );
 }
 
 

@@ -53,6 +53,13 @@ class TestDatabase {
         return '1';
     }
 
+    function delete( $table, $where ) {
+        if ( ! $this->locked ) throw new Exception( 'Unserialized delete' );
+        $statement = $this->db->prepare( "DELETE FROM $table WHERE id = ?" );
+        $statement->execute( array( $where['id'] ) );
+        return $statement->rowCount();
+    }
+
     function insert( $table, $data ) {
         if ( ! $this->locked ) throw new Exception( 'Unserialized insert' );
         $keys = implode( ',', array_keys( $data ) );

@@ -105,37 +105,21 @@ function booking_plugin_deactivate() {
 
 add_action('admin_post_nopriv_submit_booking','handle_booking_submission');
 add_action('admin_post_submit_booking','handle_booking_submission');
+require_once __DIR__ . '/includes/submission.php';
+
 function handle_booking_submission() {
-    if ( isset($_POST['name'], $_POST['email'], $_POST['phone'], $_POST['service'], $_POST['date'], $_POST['time']) ) {
-        $name       = sanitize_text_field($_POST['name']);
-        $email      = sanitize_email($_POST['email']);
-        $phone      = sanitize_text_field($_POST['phone']);
-        $service_id = intval($_POST['service']);
-        $date       = sanitize_text_field($_POST['date']);
-        $time       = sanitize_text_field($_POST['time']);
-        
-        $booking_time = $date . ' ' . $time . ':00';
-
-        $booking_data = array(
-            'name'         => $name,
-            'email'        => $email,
-            'phone'        => $phone,
-            'service_id'   => $service_id,
-            'booking_time' => $booking_time
-        );
-
-        $booking_id = create_booking($booking_data);
-        if ( $booking_id ) {
-            send_admin_notification($booking_data);
-            wp_redirect( home_url('/booking-confirmation?booking_id=' . $booking_id) );
-            exit;
-        } else {
-            wp_die( 'A foglalás sikertelen. Frissítsd az időpontokat, majd próbáld újra.', '', array( 'back_link' => true ) );
-        }
-    } else {
-        wp_die('Invalid form submission.');
+    check_admin_referer( 'bp_submit_booking', 'bp_booking_nonce' );
+    $data = bp_booking_request( wp_unslash( $_POST ) );
+    if ( ! $data ) {
+        wp_die( 'Ellenőrizd a nevet, az e-mail-címet, a telefonszámot és az időpontot.', '', array( 'back_link' => true ) );
     }
+    $booking_id = create_booking( $data );
+    if ( ! $booking_id ) {
+        wp_die( 'A foglalás sikertelen. Frissítsd az időpontokat, majd próbáld újra.', '', array( 'back_link' => true ) );
+    }
+    send_admin_notification( $data );
+    wp_safe_redirect( home_url( '/booking-confirmation?booking_id=' . $booking_id ) );
+    exit;
 }
 
 require_once __DIR__ . '/booking-plugin-reminders.php';
-?>
