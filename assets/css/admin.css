@@ -19,3 +19,13 @@
 .bp-admin input[name="duration"] {
     width: 6rem;
 }
+.bp-admin .bp-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+.bp-admin .page-numbers {
+    padding: 6px;
+}

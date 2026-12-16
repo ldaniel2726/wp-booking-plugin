@@ -1,0 +1,15 @@
+<?php
+require __DIR__ . '/bootstrap.php';
+require __DIR__ . '/../includes/booking-list.php';
+$wpdb->db->exec( "ALTER TABLE wp_bp_services ADD name TEXT; UPDATE wp_bp_services SET name='Consultation'" );
+for ( $i = 1; $i <= 26; ++$i ) {
+    $wpdb->db->exec( "INSERT INTO wp_bp_bookings (service_id, booking_time, status) VALUES (1,'$date 09:00:00','approved')" );
+}
+$wpdb->db->exec( "INSERT INTO wp_bp_bookings (service_id, booking_time, status) VALUES
+    (1,'$date 00:00:00','pending'), (1,'2031-01-07 00:00:00','pending')" );
+$first = bp_booking_page( 'approved', $date, 1 );
+$last = bp_booking_page( 'approved', $date, 99 );
+check( count( $first['bookings'] ) === 25 && $last['page'] === 2, 'page size and upper bound' );
+check( 26 === $last['bookings'][0]->id && 'Consultation' === $last['bookings'][0]->service_name, 'stable tie break and service name' );
+check( 1 === count( bp_booking_page( 'pending', $date, 1 )['bookings'] ), 'combined filter excludes next midnight' );
+check( 2 === count( bp_booking_page( 'pending', '', 1 )['bookings'] ), 'status across dates' );

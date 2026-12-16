@@ -3,6 +3,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; 
 }
 
+require_once __DIR__ . '/../includes/booking-list.php';
+
 class BookingPluginAdmin {
     private $screens = array();
 
@@ -89,7 +91,12 @@ class BookingPluginAdmin {
         echo '<div class="wrap bp-admin">';
         echo '<h1>Foglalások Kezelése</h1>';
 
-        $bookings = bp_get_bookings();
+        $labels = bp_booking_labels();
+        $status = sanitize_key( $_GET['bp_status'] ?? '' );
+        $date = sanitize_text_field( wp_unslash( $_GET['bp_date'] ?? '' ) );
+        $result = bp_booking_page( $status, $date, (int) ( $_GET['paged'] ?? 1 ) );
+        $bookings = $result['bookings'];
+        include __DIR__ . '/booking-filters.php';
 
         if ( $bookings ) {
             echo '<table class="widefat striped bp-table">';
@@ -106,12 +113,12 @@ class BookingPluginAdmin {
             foreach ( $bookings as $booking ) {
                 echo '<tr>';
                 echo '<td>' . esc_html( $booking->id ) . '</td>';
-                echo '<td>' . esc_html( $booking->service_id ) . '</td>';
+                echo '<td>' . esc_html( $booking->service_name ?? '#' . $booking->service_id ) . '</td>';
                 echo '<td>' . esc_html( $booking->user_name ) . '</td>';
                 echo '<td>' . esc_html( $booking->user_email ) . '</td>';
                 echo '<td>' . esc_html( $booking->phone ) . '</td>';
                 echo '<td>' . esc_html( $booking->booking_time ) . '</td>';
-                echo '<td>' . esc_html( $booking->status ) . '</td>';
+                echo '<td>' . esc_html( $labels[ $booking->status ] ?? $booking->status ) . '</td>';
                 echo '<td>';
                 if ( 'approved' !== $booking->status ) {
                     echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline;">';
@@ -141,6 +148,14 @@ class BookingPluginAdmin {
                 echo '</tr>';
             }
             echo '</table>';
+            if ( $result['pages'] > 1 ) {
+                $base = add_query_arg( array( 'page' => 'manage-bookings', 'bp_date' => $date,
+                    'bp_status' => $status, 'paged' => 999999999 ), admin_url( 'admin.php' ) );
+                echo wp_kses_post( paginate_links( array(
+                    'base' => str_replace( '999999999', '%#%', $base ),
+                    'current' => $result['page'], 'total' => $result['pages'],
+                ) ) );
+            }
         } else {
             echo '<p>Nincsenek foglalások.</p>';
         }
