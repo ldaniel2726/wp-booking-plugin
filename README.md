@@ -33,7 +33,7 @@ The plugin stores services in `{prefix}bp_services` and appointments in `{prefix
 Run the regression suite with PHP CLI and PDO SQLite.
 
 ```sh
-php tests/availability.php
+sh tests/run.sh
 ```
 
 The tests use an in-memory database, a fixed clock and stand-ins for WordPress and the advisory lock. To verify the complete flow on a test site, open the same slot in two tabs, book it in one and submit the stale form in the other. Only one request should be saved. Reject it, reserve the time again, then verify that the original request cannot be approved over the replacement.

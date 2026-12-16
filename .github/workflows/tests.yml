@@ -21,4 +21,4 @@ jobs:
       - name: Check PHP syntax
         run: git ls-files -z '*.php' | xargs -0 -n1 php -l
       - name: Test booking availability
-        run: php tests/availability.php
+        run: sh tests/run.sh
