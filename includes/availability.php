@@ -75,12 +75,16 @@ function bp_slot_is_free( $start, $calendar ) {
     return true;
 }
 
+function bp_weekdays() {
+    return array( 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap' );
+}
+
 function get_available_time_slots( $service_id = null, $date = null ) {
     $day = bp_parse_local_time( (string) $date, 'Y-m-d' );
     if ( ! $day || ! $service_id ) {
         return array();
     }
-    $days = array( 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap' );
+    $days = bp_weekdays();
     $weekday = $days[ (int) $day->format( 'N' ) - 1 ];
     $hours = get_option( 'booking_plugin_availability', array() )[ $weekday ] ?? array();
     if ( empty( $hours['available'] ) || empty( $hours['start'] ) || empty( $hours['end'] ) ) {
