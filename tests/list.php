@@ -13,3 +13,7 @@ check( count( $first['bookings'] ) === 25 && $last['page'] === 2, 'page size and
 check( 26 === $last['bookings'][0]->id && 'Consultation' === $last['bookings'][0]->service_name, 'stable tie break and service name' );
 check( 1 === count( bp_booking_page( 'pending', $date, 1 )['bookings'] ), 'combined filter excludes next midnight' );
 check( 2 === count( bp_booking_page( 'pending', '', 1 )['bookings'] ), 'status across dates' );
+$today = new DateTimeImmutable( "$date 15:00", wp_timezone() );
+$totals = bp_booking_totals( $today );
+check( 2 === (int) $totals->pending && 26 === (int) $totals->today, 'dashboard totals match all pages' );
+check( 0 === (int) bp_booking_totals( $today->modify( '+1 day' ) )->today, 'approved total resets at local midnight' );

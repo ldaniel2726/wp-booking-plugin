@@ -74,6 +74,18 @@ class BookingPluginAdmin {
     public function admin_dashboard() {
         echo '<div class="wrap bp-admin">';
         echo '<h1>Foglalási Bővítmény Vezérlőpult</h1>';
+        $today = current_datetime();
+        $totals = bp_booking_totals( $today );
+        if ( $totals ) {
+            $url = admin_url( 'admin.php?page=manage-bookings' );
+            echo '<div class="bp-stats">';
+            echo '<a href="' . esc_url( add_query_arg( 'bp_status', 'pending', $url ) ) . '"><strong>'
+                . (int) $totals->pending . '</strong>Jóváhagyásra vár</a>';
+            $approved = add_query_arg( array( 'bp_status' => 'approved', 'bp_date' => $today->format( 'Y-m-d' ) ), $url );
+            echo '<a href="' . esc_url( $approved ) . '"><strong>'
+                . (int) $totals->today . '</strong>Ma esedékes jóváhagyott foglalás</a>';
+            echo '</div>';
+        }
         echo '<ul>';
         echo '<li><a href="' . admin_url( 'admin.php?page=manage-bookings' ) . '">Foglalások Kezelése</a></li>';
         echo '<li><a href="' . admin_url( 'admin.php?page=manage-services' ) . '">Szolgáltatások Kezelése</a></li>';
