@@ -26,11 +26,13 @@
         color: #333;
     }
 
+    .booking-field input[type="tel"],
     .booking-field input[type="text"],
     .booking-field input[type="email"] {
         width: 100% !important;
     }
 
+    .booking-field input[type="tel"],
     .booking-field input[type="text"],
     .booking-field input[type="email"],
     .booking-field input[type="date"],
@@ -44,12 +46,14 @@
         background-color: #fff;
     }
     
+    .booking-field input[type="tel"]:focus,
     .booking-field input[type="text"]:focus,
     .booking-field input[type="email"]:focus,
     .booking-field input[type="date"]:focus,
     .booking-field select:focus {
         border-color: #6c9e78;
-        outline: none;
+        outline: 2px solid #456849;
+        outline-offset: 2px;
     }
     
     .booking-field select {
@@ -78,7 +82,10 @@
         cursor: pointer;
         transition: background-color 0.3s ease, transform 0.2s ease;
     }
-    .booking-field input[type="submit"]:hover {
+    .booking-form [data-slot-status] { color: #304933; line-height: 1.5; }
+    .booking-form input[type="submit"]:disabled { opacity: 0.6; cursor: not-allowed; }
+    .booking-form select { padding-right: 28px; }
+    .booking-field input[type="submit"]:enabled:hover {
         background-color: #557a5b;
         transform: scale(1.02);
     }
@@ -90,17 +97,17 @@
     
     <div class="booking-field">
         <label for="<?php echo esc_attr( $form_id ); ?>-name"><?php _e('Név', 'booking-plugin'); ?>:</label>
-        <input type="text" id="<?php echo esc_attr( $form_id ); ?>-name" name="name" required>
+        <input type="text" id="<?php echo esc_attr( $form_id ); ?>-name" name="name" autocomplete="name" maxlength="255" required>
     </div>
     
     <div class="booking-field">
         <label for="<?php echo esc_attr( $form_id ); ?>-email"><?php _e('Email cím', 'booking-plugin'); ?>:</label>
-        <input type="email" id="<?php echo esc_attr( $form_id ); ?>-email" name="email" required>
+        <input type="email" id="<?php echo esc_attr( $form_id ); ?>-email" name="email" autocomplete="email" maxlength="255" required>
     </div>
 
     <div class="booking-field">
         <label for="<?php echo esc_attr( $form_id ); ?>-phone"><?php _e('Telefonszám', 'booking-plugin'); ?>:</label>
-        <input type="text" id="<?php echo esc_attr( $form_id ); ?>-phone" name="phone" required>
+        <input type="tel" id="<?php echo esc_attr( $form_id ); ?>-phone" name="phone" autocomplete="tel" maxlength="30" required>
     </div>
     
     <div class="booking-field">
@@ -110,7 +117,10 @@
             <?php
             $services = bp_get_services();
             foreach ($services as $service) {
-                echo '<option value="' . esc_attr($service->id) . '">' . esc_html($service->name) . '</option>';
+                if ( $service->duration < 1 || $service->duration > 1440 ) {
+                    continue;
+                }
+                echo '<option value="' . esc_attr($service->id) . '">' . esc_html($service->name) . ' (' . (int) $service->duration . ' perc)</option>';
             }
             ?>
         </select>
@@ -128,6 +138,7 @@
         </select>
     </div>
     
+    <small>Időzóna: <?php echo esc_html( wp_timezone()->getName() ); ?></small>
     <p role="status" data-slot-status></p>
     <button type="button" data-retry hidden>Újrapróbálkozás</button>
     <input type="hidden" name="bp_booking_nonce" value="<?php echo esc_attr( wp_create_nonce( 'bp_submit_booking' ) ); ?>">
