@@ -11,6 +11,7 @@ function booking_plugin_settings_page() {
     ?>
     <div class="wrap">
         <h1><?php esc_html_e( 'Beállítások', 'booking-plugin' ); ?></h1>
+        <?php settings_errors(); ?>
         <form method="post" action="options.php">
             <?php
             settings_fields( 'booking_plugin_options_group' );
@@ -24,7 +25,7 @@ function booking_plugin_settings_page() {
 
 
 function booking_plugin_register_settings() {
-    register_setting( 'booking_plugin_options_group', 'booking_plugin_options' );
+    register_setting( 'booking_plugin_options_group', 'booking_plugin_options', 'bp_validate_options' );
 
     add_settings_section(
         'booking_plugin_time_slots_section',
@@ -43,7 +44,7 @@ function booking_plugin_register_settings() {
 }
 
 function booking_plugin_register_weekly_availability_settings() {
-    register_setting( 'booking_plugin_options_group', 'booking_plugin_availability' );
+    register_setting( 'booking_plugin_options_group', 'booking_plugin_availability', 'bp_validate_week' );
 
     add_settings_section(
         'booking_plugin_availability_section',
@@ -52,16 +53,7 @@ function booking_plugin_register_weekly_availability_settings() {
         'booking_plugin'
     );
 
-    $days = array(
-        'Hétfő',
-        'Kedd',
-        'Szerda',
-        'Csütörtök',
-        'Péntek',
-        'Szombat',
-        'Vasárnap'
-    );
-
+    $days = bp_weekdays();
     foreach ($days as $day) {
         add_settings_field(
             'booking_plugin_availability_' . strtolower($day),
@@ -90,10 +82,10 @@ function booking_plugin_availability_field_callback($args) {
         <?php esc_html_e('Elérhető', 'booking-plugin'); ?>
     </label>
     <br>
-    <label><?php esc_html_e('Kezdés idő:', 'booking-plugin'); ?>
+    <label><?php esc_html_e('Nyitás:', 'booking-plugin'); ?>
         <input type="time" name="booking_plugin_availability[<?php echo esc_attr($day); ?>][start]" value="<?php echo esc_attr($start); ?>" placeholder="HH:MM" pattern="[0-9]{2}:[0-9]{2}">
     </label>
-    <label><?php esc_html_e('Befejezés idő:', 'booking-plugin'); ?>
+    <label><?php esc_html_e('Zárás:', 'booking-plugin'); ?>
         <input type="time" name="booking_plugin_availability[<?php echo esc_attr($day); ?>][end]" value="<?php echo esc_attr($end); ?>" placeholder="HH:MM" pattern="[0-9]{2}:[0-9]{2}">
     </label>
     <script>
@@ -130,4 +122,36 @@ function booking_plugin_break_duration_callback() {
 }
 
 add_action( 'admin_init', 'booking_plugin_register_settings' );
-?>
+
+function bp_validate_options( $input ) {
+    $old = get_option( 'booking_plugin_options', array() );
+    $break = filter_var( $input['break_duration'] ?? null, FILTER_VALIDATE_INT,
+        array( 'options' => array( 'min_range' => 0, 'max_range' => 1440 ) ) );
+    if ( false === $break ) {
+        add_settings_error( 'booking_plugin_options', 'invalid_break', 'A szünet 0 és 1440 perc közötti egész szám legyen.' );
+        return $old;
+    }
+    $old['break_duration'] = $break;
+    return $old;
+}
+
+function bp_validate_week( $input ) {
+    $old = get_option( 'booking_plugin_availability', array() );
+    $week = array();
+    foreach ( bp_weekdays() as $day ) {
+        $hours = $input[ $day ] ?? array();
+        if ( empty( $hours['available'] ) ) {
+            $week[ $day ] = array( 'available' => 0 ) + ( $old[ $day ] ?? array() );
+            continue;
+        }
+        $start = $hours['start'] ?? '';
+        $end = $hours['end'] ?? '';
+        if ( ! is_string( $start ) || ! is_string( $end )
+            || ! bp_parse_local_time( $start, 'H:i' ) || ! bp_parse_local_time( $end, 'H:i' ) || $start >= $end ) {
+            add_settings_error( 'booking_plugin_availability', 'invalid_hours', $day . ' – A zárásnak a nyitás után kell lennie.' );
+            return $old;
+        }
+        $week[ $day ] = array( 'available' => 1, 'start' => $start, 'end' => $end );
+    }
+    return $week;
+}

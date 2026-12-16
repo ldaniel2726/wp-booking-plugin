@@ -1,0 +1,14 @@
+<?php
+require __DIR__ . '/bootstrap.php';
+function add_action() {}
+function add_settings_error() { ++$GLOBALS['errors']; }
+require __DIR__ . '/../admin/settings-page.php';
+$errors = 0;
+$old = $options['booking_plugin_availability'];
+$closed = bp_validate_week( array() );
+check( ! $closed['Hétfő']['available'] && '09:00' === $closed['Hétfő']['start'], 'disabled days remember their hours' );
+$bad = $old;
+$bad['Hétfő']['end'] = '08:00';
+check( $old === bp_validate_week( $bad ) && 1 === $errors, 'reject reversed opening hours' );
+check( 0 === bp_validate_options( array( 'break_duration' => '0' ) )['break_duration'], 'zero break allowed' );
+check( ! bp_validate_options( array( 'break_duration' => -5 ) ) && 2 === $errors, 'negative break refused' );
