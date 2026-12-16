@@ -164,7 +164,7 @@ class BookingPluginAdmin {
         echo '<label>Szolgáltatás Neve:</label> ';
         echo '<input type="text" name="service_name" required><br><br>';
         echo '<label>Időtartam (perc):</label> ';
-        echo '<input type="number" name="duration" required><br><br>';
+        echo '<input type="number" name="duration" min="1" max="1440" required><br><br>';
         echo '<input type="submit" value="Hozzáadás" class="button">';
         echo '</form>';
         echo '</div>';
@@ -187,7 +187,7 @@ class BookingPluginAdmin {
                 echo '<input type="hidden" name="service_id" value="' . intval( $service->id ) . '">';
                 wp_nonce_field( 'edit_service_nonce', 'edit_service_nonce_field' );
                 echo '<input type="text" name="service_name" value="' . esc_attr( $service->name ) . '" required>';
-                echo '<input type="number" name="duration" value="' . esc_attr( $service->duration ) . '" required>';
+                echo '<input type="number" name="duration" min="1" max="1440" value="' . esc_attr( $service->duration ) . '" required>';
                 echo '<input type="submit" class="button" value="Frissítés">';
                 echo '</form>';
                 echo '</td>';
@@ -279,10 +279,9 @@ class BookingPluginAdmin {
         if ( ! isset( $_POST['add_service_nonce_field'] ) || ! wp_verify_nonce( $_POST['add_service_nonce_field'], 'add_service_nonce' ) ) {
             wp_die( 'Nonce ellenőrzés sikertelen' );
         }
-        $name = sanitize_text_field( $_POST['service_name'] );
-        $duration = intval( $_POST['duration'] );
-        if ( ! empty( $name ) && $duration > 0 ) {
-            bp_add_service( $name, $duration );
+        $name = sanitize_text_field( wp_unslash( $_POST['service_name'] ?? '' ) );
+        $duration = $_POST['duration'] ?? null;
+        if ( bp_add_service( $name, $duration ) ) {
             wp_redirect( admin_url( 'admin.php?page=manage-services&message=service_added' ) );
             exit;
         } else {
@@ -298,12 +297,9 @@ class BookingPluginAdmin {
             wp_die( 'Nonce ellenőrzés sikertelen' );
         }
         $service_id = intval( $_POST['service_id'] );
-        $name = sanitize_text_field( $_POST['service_name'] );
-        $duration = intval( $_POST['duration'] );
-        if ( $service_id && !empty( $name ) && $duration > 0 ) {
-            global $wpdb;
-            $table = $wpdb->prefix . 'bp_services';
-            $wpdb->update( $table, [ 'name' => $name, 'duration' => $duration ], [ 'id' => $service_id ] );
+        $name = sanitize_text_field( wp_unslash( $_POST['service_name'] ?? '' ) );
+        $duration = $_POST['duration'] ?? null;
+        if ( $service_id && bp_edit_service( $service_id, $name, $duration ) ) {
             wp_redirect( admin_url( 'admin.php?page=manage-services&message=service_updated' ) );
             exit;
         } else {

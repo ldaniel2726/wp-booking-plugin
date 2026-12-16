@@ -44,19 +44,38 @@ function bp_create_custom_tables() {
 }
 
 
+function bp_valid_service( $name, $duration ) {
+    return is_string( $name ) && '' !== trim( $name ) && strlen( $name ) <= 255
+        && false !== filter_var( $duration, FILTER_VALIDATE_INT, array(
+            'options' => array( 'min_range' => 1, 'max_range' => 1440 ),
+        ) );
+}
+
 function bp_add_service( $name, $duration ) {
     global $wpdb;
-    $table_name = $wpdb->prefix . 'bp_services';
+    if ( ! bp_valid_service( $name, $duration ) ) {
+        return false;
+    }
+    $result = $wpdb->insert( $wpdb->prefix . 'bp_services', array(
+        'name' => $name, 'duration' => (int) $duration,
+    ) );
+    return $result ? $wpdb->insert_id : false;
+}
 
-    $wpdb->insert( 
-        $table_name, 
-        array( 
-            'name' => $name, 
-            'duration' => $duration 
-        ) 
-    );
-
-    return $wpdb->insert_id;
+function bp_edit_service( $id, $name, $duration ) {
+    if ( ! bp_valid_service( $name, $duration ) ) {
+        return false;
+    }
+    return bp_with_calendar_lock( function () use ( $id, $name, $duration ) {
+        global $wpdb;
+        $table = $wpdb->prefix . 'bp_services';
+        if ( ! $wpdb->get_row( $wpdb->prepare( "SELECT id FROM $table WHERE id = %d", $id ) ) ) {
+            return false;
+        }
+        return false !== $wpdb->update( $table,
+            array( 'name' => $name, 'duration' => (int) $duration ), array( 'id' => $id )
+        );
+    } );
 }
 
 function bp_get_services() {
