@@ -34,18 +34,6 @@ require_once BOOKING_PLUGIN_DIR . 'admin/settings-page.php';
 register_activation_hook( __FILE__, 'bp_create_custom_tables' );
 
 
-add_action( 'plugins_loaded', 'booking_plugin_init' );
-function booking_plugin_init() {
-    
-    add_action( 'admin_enqueue_scripts', 'booking_plugin_enqueue_admin_scripts' );
-}
-
-function booking_plugin_enqueue_admin_scripts() {
-    wp_enqueue_style( 'booking-plugin-admin-css', BOOKING_PLUGIN_URL . 'assets/css/admin.css' );
-    wp_enqueue_script( 'booking-plugin-admin-js', BOOKING_PLUGIN_URL . 'assets/js/admin.js', array( 'jquery' ), null, true );
-}
-
-
 function booking_form_shortcode() {
     booking_plugin_enqueue_frontend_scripts();
     ob_start();
