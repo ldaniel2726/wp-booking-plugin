@@ -230,7 +230,9 @@ class BookingPluginAdmin {
         $status = sanitize_text_field( $_POST['status'] );
     
         
-        bp_update_booking_status( $booking_id, $status );
+        if ( false === bp_update_booking_status( $booking_id, $status ) ) {
+            wp_die( 'Nem sikerült módosítani a foglalást. Ellenőrizd az időpontütközéseket.' );
+        }
     
         
         $booking = bp_get_booking( $booking_id );

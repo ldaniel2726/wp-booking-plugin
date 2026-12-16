@@ -75,20 +75,13 @@ function bp_delete_service( $id ) {
 
 
 function bp_create_booking( $service_id, $user_name, $user_email, $booking_time ) {
-    global $wpdb;
-    $table_name = $wpdb->prefix . 'bp_bookings';
-
-    $wpdb->insert( 
-        $table_name, 
-        array( 
-            'service_id' => $service_id, 
-            'user_name' => $user_name, 
-            'user_email' => $user_email, 
-            'booking_time' => $booking_time 
-        ) 
-    );
-
-    return $wpdb->insert_id;
+    return create_booking( array(
+        'service_id'   => $service_id,
+        'name'         => $user_name,
+        'email'        => $user_email,
+        'phone'        => '',
+        'booking_time' => $booking_time,
+    ) );
 }
 
 function bp_get_bookings() {
@@ -99,14 +92,24 @@ function bp_get_bookings() {
 }
 
 function bp_update_booking_status( $id, $status ) {
-    global $wpdb;
-    $table_name = $wpdb->prefix . 'bp_bookings';
-
-    return $wpdb->update( 
-        $table_name, 
-        array( 'status' => $status ), 
-        array( 'id' => $id ) 
-    );
+    if ( ! in_array( $status, array( 'approved', 'rejected', 'pending' ), true ) ) {
+        return false;
+    }
+    return bp_with_calendar_lock( function () use ( $id, $status ) {
+        global $wpdb;
+        if ( 'rejected' !== $status ) {
+            // Existing bookings can be approved inside the notice period.
+            $booking = bp_get_booking( $id );
+            $time = $booking ? bp_parse_local_time( $booking->booking_time, 'Y-m-d H:i:s' ) : null;
+            $calendar = $time ? bp_calendar( $booking->service_id, $time, $id ) : null;
+            if ( ! $calendar || ! bp_slot_is_free( $time, $calendar ) ) {
+                return false;
+            }
+        }
+        return $wpdb->update(
+            $wpdb->prefix . 'bp_bookings',
+            array( 'status' => $status ),
+            array( 'id' => $id )
+        );
+    } );
 }
-
-?>

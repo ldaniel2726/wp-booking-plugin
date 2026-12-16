@@ -34,13 +34,6 @@ function booking_plugin_register_settings() {
     );
 
     add_settings_field(
-        'booking_plugin_time_slots',
-        __( 'Időpontok konfigurálása', 'booking-plugin' ),
-        'booking_plugin',
-        'booking_plugin_time_slots_section'
-    );
-
-    add_settings_field(
         'booking_plugin_break_duration',
         __( 'Szünet Hossza (perc)', 'booking-plugin' ),
         'booking_plugin_break_duration_callback',
@@ -131,7 +124,7 @@ function booking_plugin_break_duration_callback() {
     $options = get_option( 'booking_plugin_options' );
     $break = isset($options['break_duration']) ? intval($options['break_duration']) : 0;
     ?>
-    <input type="number" name="booking_plugin_options[break_duration]" value="<?php echo esc_attr($break); ?>" min="0" style="width:60px;">
+    <input type="number" name="booking_plugin_options[break_duration]" value="<?php echo esc_attr($break); ?>" min="0" max="1440" style="width:60px;">
     <p class="description"><?php esc_html_e( 'A szünet hossza percekben a foglalások között.', 'booking-plugin' ); ?></p>
     <?php
 }
