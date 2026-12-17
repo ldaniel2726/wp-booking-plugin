@@ -148,7 +148,7 @@ class BookingPluginAdmin {
                 if ( in_array( $booking->status, array( 'approved', 'pending' ), true ) ) {
                     include __DIR__ . '/move.php';
                 }
-                if ( 'approved' !== $booking->status ) {
+                if ( ! in_array( $booking->status, array( 'approved', 'cancelled' ), true ) ) {
                     echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline;">';
                     echo '<input type="hidden" name="action" value="update_booking_status">';
                     echo '<input type="hidden" name="booking_id" value="' . intval( $booking->id ) . '">';
@@ -157,7 +157,7 @@ class BookingPluginAdmin {
                     echo '<input type="submit" class="button" value="Jóváhagyás">';
                     echo '</form> ';
                 }
-                if ( 'rejected' !== $booking->status ) {
+                if ( ! in_array( $booking->status, array( 'rejected', 'cancelled' ), true ) ) {
                     echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline;">';
                     echo '<input type="hidden" name="action" value="update_booking_status">';
                     echo '<input type="hidden" name="booking_id" value="' . intval( $booking->id ) . '">';
@@ -296,6 +296,7 @@ class BookingPluginAdmin {
         
         
         $booking_details = array(
+            'id'           => $booking->id,
             'service_id'   => $booking->service_id,
             'booking_time' => $booking->booking_time,
             'name'         => $booking->user_name,

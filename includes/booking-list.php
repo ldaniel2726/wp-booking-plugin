@@ -1,6 +1,6 @@
 <?php
 function bp_booking_labels() {
-    return array( 'pending' => 'Függőben', 'approved' => 'Jóváhagyva', 'rejected' => 'Elutasítva' );
+    return array( 'pending' => 'Függőben', 'approved' => 'Jóváhagyva', 'rejected' => 'Elutasítva', 'cancelled' => 'Ügyfél lemondta' );
 }
 
 function bp_booking_page( $status, $date, $page ) {
