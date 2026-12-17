@@ -79,7 +79,7 @@ function bp_weekdays() {
     return array( 'Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap' );
 }
 
-function get_available_time_slots( $service_id = null, $date = null ) {
+function get_available_time_slots( $service_id = null, $date = null, $exclude_id = 0 ) {
     $day = bp_parse_local_time( (string) $date, 'Y-m-d' );
     if ( ! $day || ! $service_id || in_array( $date, get_option( 'bp_closed_dates', array() ), true ) ) {
         return array();
@@ -96,7 +96,7 @@ function get_available_time_slots( $service_id = null, $date = null ) {
     if ( ! $start || ! $end || $start >= $end || $end <= $earliest ) {
         return array();
     }
-    $calendar = bp_calendar( $service_id, $day );
+    $calendar = bp_calendar( $service_id, $day, $exclude_id );
     if ( ! $calendar ) {
         return array();
     }

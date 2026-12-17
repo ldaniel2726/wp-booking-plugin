@@ -8,6 +8,9 @@ require_once __DIR__ . '/../includes/booking-list.php';
 require_once __DIR__ . '/../includes/export.php';
 add_action( 'admin_post_bp_export', 'bp_export_download' );
 
+require_once __DIR__ . '/../includes/move.php';
+add_action( 'admin_post_bp_move', 'bp_move_handler' );
+
 class BookingPluginAdmin {
     private $screens = array();
 
@@ -142,6 +145,9 @@ class BookingPluginAdmin {
                 echo '<td>' . esc_html( $booking->booking_time ) . '</td>';
                 echo '<td>' . esc_html( $labels[ $booking->status ] ?? $booking->status ) . '</td>';
                 echo '<td>';
+                if ( in_array( $booking->status, array( 'approved', 'pending' ), true ) ) {
+                    include __DIR__ . '/move.php';
+                }
                 if ( 'approved' !== $booking->status ) {
                     echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline;">';
                     echo '<input type="hidden" name="action" value="update_booking_status">';

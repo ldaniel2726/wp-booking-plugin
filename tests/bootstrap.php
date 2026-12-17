@@ -71,8 +71,10 @@ class TestDatabase {
 
     function update( $table, $data, $where ) {
         if ( ! $this->locked ) throw new Exception( 'Unserialized update' );
-        return $this->db->prepare( "UPDATE $table SET status = ? WHERE id = ?" )
-            ->execute( array( $data['status'], $where['id'] ) );
+        $sets = implode( ', ', array_map( fn( $key ) => "$key = ?", array_keys( $data ) ) );
+        $query = $this->db->prepare( "UPDATE $table SET $sets WHERE id = ?" );
+        $query->execute( array_merge( array_values( $data ), array( $where['id'] ) ) );
+        return $query->rowCount();
     }
 }
 
