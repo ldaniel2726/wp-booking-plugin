@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Booking Plugin
  * Description: A simple booking plugin for managing appointments and services.
- * Version: 1.4
+ * Version: 1.5
  * Author: Lénárt Dániel
  * Text Domain: booking-plugin
  */

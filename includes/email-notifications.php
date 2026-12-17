@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/mail-templates.php';
 function bp_notification_service( $id ) {
     global $wpdb;
     $service = $wpdb->get_row( $wpdb->prepare(
@@ -9,9 +10,7 @@ function bp_notification_service( $id ) {
 
 function send_admin_notification($booking_details) {
     $admin_email = get_option('admin_email');
-    $subject = 'Új foglalás érkezett';
-
-    $message  = '<h2>Új foglalás érkezett</h2>';
+    list( $subject, $message ) = bp_mail_copy( 'new', $booking_details );
     $message .= '<p><strong>Név:</strong> ' . esc_html($booking_details['name']) . '</p>';
     $message .= '<p><strong>Email cím:</strong> ' . esc_html($booking_details['email']) . '</p>';
     $message .= '<p><strong>Telefonszám:</strong> ' . esc_html($booking_details['phone']) . '</p>';
@@ -25,10 +24,7 @@ function send_admin_notification($booking_details) {
 }
 
 function send_user_acceptance_email($user_email, $booking_details) {
-    $subject = 'Foglalásod jóváhagyása';
-
-    $message  = '<h2>Kedves Ügyfelünk!</h2>';
-    $message .= '<p>A foglalásod sikeresen jóváhagyásra került.</p>';
+    list( $subject, $message ) = bp_mail_copy( 'approved', $booking_details );
     $message .= bp_notification_service( $booking_details['service_id'] );
     $message .= '<p><strong>Foglalás ideje:</strong> ' . esc_html($booking_details['booking_time']) . '</p>';
     $calendar_url = bp_calendar_link( $booking_details['service_id'], $booking_details['booking_time'] );
@@ -39,7 +35,6 @@ function send_user_acceptance_email($user_email, $booking_details) {
         $url = bp_cancel_link( $booking_details['id'], $booking_details['booking_time'], $user_email );
         $message .= '<p><a href="' . esc_url( $url ) . '">Foglalás lemondása</a></p>';
     }
-    $message .= '<p>Köszönjük, hogy a mi szolgáltatásunkat választottad!</p>';
 
     $headers = array(
         'Content-Type: text/html; charset=UTF-8',
@@ -48,14 +43,9 @@ function send_user_acceptance_email($user_email, $booking_details) {
 }
 
 function send_user_decline_email($user_email, $booking_details) {
-    $subject = 'Foglalásod elutasítása';
-
-    $message  = '<h2>Kedves Ügyfelünk!</h2>';
-    $message .= '<p>Sajnáljuk, de a foglalásodat elutasítottuk.</p>';
-    $message .= '<p>Kérjük, lépj velünk kapcsolatba további egyeztetés céljából.</p>';
+    list( $subject, $message ) = bp_mail_copy( 'rejected', $booking_details );
     $message .= bp_notification_service( $booking_details['service_id'] );
     $message .= '<p><strong>Foglalás ideje:</strong> ' . esc_html($booking_details['booking_time']) . '</p>';
-    $message .= '<p>Köszönjük a megértésed.</p>';
 
     $headers = array(
         'Content-Type: text/html; charset=UTF-8',

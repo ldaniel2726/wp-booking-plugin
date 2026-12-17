@@ -2,9 +2,9 @@
 
 A Hungarian appointment form and admin dashboard for a business with one shared calendar. Visitors choose a service and a time. Staff approve or reject requests and the plugin sends email notifications.
 
-## Install version 1.4
+## Install version 1.5
 
-Open the latest successful [main build](https://github.com/ldaniel2726/wp-booking-plugin/actions/workflows/tests.yml?query=branch%3Amain) while signed in to GitHub. Download the **booking-plugin-install** artifact and extract it once. Upload the inner **booking-plugin-1.4.zip** to WordPress. If the artifact has expired, [build the ZIP locally](#build-an-installable-zip).
+Open the latest successful [main build](https://github.com/ldaniel2726/wp-booking-plugin/actions/workflows/tests.yml?query=branch%3Amain) while signed in to GitHub. Download the **booking-plugin-install** artifact and extract it once. Upload the inner **booking-plugin-1.5.zip** to WordPress. If the artifact has expired, [build the ZIP locally](#build-an-installable-zip).
 
 [Previous release (1.3)](https://github.com/ldaniel2726/wp-booking-plugin/releases/download/v1.3/booking-plugin-1.3.zip)
 
@@ -28,6 +28,14 @@ The plugin views below use fictional appointments and sample services. WordPress
 ## Managing bookings
 
 The dashboard links to pending requests and today's approved appointments in the site timezone. Filter by day and status under **Foglalások Kezelése**. Each page shows up to 25 records. Services referenced by bookings, including rejected ones, cannot be deleted. Deleting a booking permanently removes its record.
+
+The weekly calendar shows active appointments. The monthly report groups bookings by service and current status. Administrators can export the entire filtered list as a CSV containing personal information. Keep downloads private.
+
+Set optional lunch hours on each working day. Use **Áthelyezés** to move an upcoming appointment to a free slot in the site timezone. This resets its reminder and sends the new time to the customer.
+
+Approval messages include a Google Calendar draft and a personal cancellation link. Anyone holding that link can confirm cancellation before the appointment. Moving the appointment replaces the link. A cancellation releases the slot, keeps the record and emails staff. A customer must make a fresh request to rebook.
+
+Under **Beállítások → Értesítések**, edit the subject and introductory text for new requests, approvals and rejections. Use `{name}` and `{time}` in the body. Blank fields restore defaults. Booking facts and action links are appended separately.
 
 ## Availability rules
 

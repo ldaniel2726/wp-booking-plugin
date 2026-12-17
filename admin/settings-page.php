@@ -34,6 +34,12 @@ function booking_plugin_register_settings() {
         'booking_plugin'
     );
 
+    register_setting( 'booking_plugin_options_group', 'bp_mail_templates', 'bp_clean_templates' );
+    add_settings_section( 'bp_emails', 'Értesítések', '__return_false', 'booking_plugin' );
+    foreach ( bp_default_templates() as $key => $defaults ) {
+        add_settings_field( 'bp_mail_' . $key, $defaults['subject'], 'bp_template_fields',
+            'booking_plugin', 'bp_emails', array( 'key' => $key ) );
+    }
     register_setting( 'booking_plugin_options_group', 'bp_closed_dates', 'bp_validate_closed_dates' );
     add_settings_field( 'bp_closed_dates', 'Zárva tartási napok', function () {
         $dates = get_option( 'bp_closed_dates', array() );
