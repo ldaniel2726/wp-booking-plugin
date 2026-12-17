@@ -40,6 +40,16 @@ function bp_calendar( $service_id, $day, $exclude_id = 0 ) {
     }
 
     $start = $day->setTime( 0, 0 );
+    $weekday = bp_weekdays()[ (int) $day->format( 'N' ) - 1 ];
+    $hours = get_option( 'booking_plugin_availability', array() )[ $weekday ] ?? array();
+    $lunch = null;
+    if ( ! empty( $hours['available'] ) && ! empty( $hours['lunch_start'] ) ) {
+        $prefix = $day->format( 'Y-m-d ' );
+        $from = bp_parse_local_time( $prefix . $hours['lunch_start'], 'Y-m-d H:i' );
+        $to = bp_parse_local_time( $prefix . ( $hours['lunch_end'] ?? '' ), 'Y-m-d H:i' );
+        if ( ! $from || ! $to || $from >= $to ) return null;
+        $lunch = array( $from, $to );
+    }
     $padding = max( $durations ) + $break;
     $bookings = $wpdb->get_results( $wpdb->prepare(
         "SELECT id, service_id, booking_time FROM {$wpdb->prefix}bp_bookings
@@ -62,10 +72,15 @@ function bp_calendar( $service_id, $day, $exclude_id = 0 ) {
         }
         $busy[] = array( $from, $from->add( new DateInterval( 'PT' . ( $minutes + $break ) . 'M' ) ) );
     }
-    return array( 'duration' => $duration, 'step' => $duration + $break, 'busy' => $busy );
+    return array( 'lunch' => $lunch, 'duration' => $duration, 'step' => $duration + $break, 'busy' => $busy );
 }
 
 function bp_slot_is_free( $start, $calendar ) {
+    if ( ! empty( $calendar['lunch'] ) ) {
+        list( $from, $to ) = $calendar['lunch'];
+        $finish = $start->add( new DateInterval( 'PT' . $calendar['duration'] . 'M' ) );
+        if ( $start < $to && $finish > $from ) return false;
+    }
     $until = $start->add( new DateInterval( 'PT' . $calendar['step'] . 'M' ) );
     foreach ( $calendar['busy'] as list( $from, $to ) ) {
         if ( $start < $to && $until > $from ) {

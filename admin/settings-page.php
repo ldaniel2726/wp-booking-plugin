@@ -99,6 +99,12 @@ function booking_plugin_availability_field_callback($args) {
     <label><?php esc_html_e('Zárás:', 'booking-plugin'); ?>
         <input type="time" name="booking_plugin_availability[<?php echo esc_attr($day); ?>][end]" value="<?php echo esc_attr($end); ?>" placeholder="HH:MM" pattern="[0-9]{2}:[0-9]{2}">
     </label>
+    <?php foreach ( array( 'lunch_start' => 'Ebédszünet kezdete', 'lunch_end' => 'Ebédszünet vége' ) as $key => $label ) : ?>
+        <label><?php echo esc_html( $label ); ?>
+            <input type="time" name="booking_plugin_availability[<?php echo esc_attr( $day ); ?>][<?php echo esc_attr( $key ); ?>]"
+                value="<?php echo esc_attr( $options[$day][$key] ?? '' ); ?>">
+        </label>
+    <?php endforeach; ?>
     <script>
         document.addEventListener('DOMContentLoaded', function(){
             const checkbox = document.querySelector('input[name="booking_plugin_availability[<?php echo esc_js($day); ?>][available]"]');
@@ -170,6 +176,17 @@ function bp_validate_week( $input ) {
             return $old;
         }
         $week[ $day ] = array( 'available' => 1, 'start' => $start, 'end' => $end );
+        $from = $hours['lunch_start'] ?? '';
+        $to = $hours['lunch_end'] ?? '';
+        if ( '' === $from && '' === $to ) continue;
+        if ( ! is_string( $from ) || ! is_string( $to )
+            || ! bp_parse_local_time( $from, 'H:i' ) || ! bp_parse_local_time( $to, 'H:i' )
+            || $from < $start || $to > $end || $from >= $to ) {
+            add_settings_error( 'booking_plugin_availability', 'invalid_lunch', $day . ' – Az ebédszünet mindkét határát nyitvatartási időben add meg.' );
+            return $old;
+        }
+        $week[$day]['lunch_start'] = $from;
+        $week[$day]['lunch_end'] = $to;
     }
     return $week;
 }
