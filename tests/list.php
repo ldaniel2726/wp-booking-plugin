@@ -17,3 +17,8 @@ $today = new DateTimeImmutable( "$date 15:00", wp_timezone() );
 $totals = bp_booking_totals( $today );
 check( 2 === (int) $totals->pending && 26 === (int) $totals->today, 'dashboard totals match all pages' );
 check( 0 === (int) bp_booking_totals( $today->modify( '+1 day' ) )->today, 'approved total resets at local midnight' );
+$wpdb->db->exec( "INSERT INTO wp_bp_bookings (service_id, booking_time, status) VALUES
+    (1,'2031-01-13 00:00:00','approved'), (1,'2031-01-06 09:00:00','rejected')" );
+$week = bp_week_schedule( $today->modify( '+6 days' ) );
+check( 7 === count( $week ) && 27 === count( $week[$date] ) && ! isset( $week['2031-01-13'] ), 'weekly calendar shows active slots through Sunday' );
+check( 0 === count( bp_week_schedule( $now )['2031-01-01'] ) && isset( bp_week_schedule( $now )['2030-12-30'] ), 'calendar crosses the year boundary' );

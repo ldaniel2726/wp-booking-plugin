@@ -75,6 +75,7 @@ class BookingPluginAdmin {
         echo '<div class="wrap bp-admin">';
         echo '<h1>Foglalási Bővítmény Vezérlőpult</h1>';
         $today = current_datetime();
+        include __DIR__ . '/week.php';
         $totals = bp_booking_totals( $today );
         if ( $totals ) {
             $url = admin_url( 'admin.php?page=manage-bookings' );
