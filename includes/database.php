@@ -127,9 +127,10 @@ function bp_update_booking_status( $id, $status ) {
     }
     return bp_with_calendar_lock( function () use ( $id, $status ) {
         global $wpdb;
+        $booking = bp_get_booking( $id );
+        if ( ! $booking || 'cancelled' === $booking->status ) return false;
         if ( 'rejected' !== $status ) {
             // Existing bookings can be approved inside the notice period.
-            $booking = bp_get_booking( $id );
             $time = $booking ? bp_parse_local_time( $booking->booking_time, 'Y-m-d H:i:s' ) : null;
             $calendar = $time ? bp_calendar( $booking->service_id, $time, $id ) : null;
             if ( ! $calendar || ! bp_slot_is_free( $time, $calendar ) ) {

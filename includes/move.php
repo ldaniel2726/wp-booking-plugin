@@ -29,6 +29,9 @@ function bp_move_handler() {
     $row = bp_move_booking( $id, $original, sanitize_text_field( wp_unslash( $_POST['target'] ?? '' ) ) );
     if ( ! $row ) wp_die( 'A foglalás megváltozott, vagy az új időpont nem elérhető.' );
     $message = "Korábbi időpont: $original\nÚj időpont: $row->booking_time\nÁllapot: " . bp_booking_labels()[ $row->status ];
+    if ( 'approved' === $row->status ) {
+        $message .= "\nLemondás: " . bp_cancel_link( $id, $row->booking_time, $row->user_email );
+    }
     if ( ! wp_mail( $row->user_email, 'Foglalásod időpontja módosult', $message ) ) {
         wp_die( 'Az áthelyezés sikerült. Az értesítés nem ment el, kérjük, értesítsd az ügyfelet.' );
     }

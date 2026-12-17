@@ -31,6 +31,10 @@ function send_user_acceptance_email($user_email, $booking_details) {
     $message .= '<p>A foglalásod sikeresen jóváhagyásra került.</p>';
     $message .= bp_notification_service( $booking_details['service_id'] );
     $message .= '<p><strong>Foglalás ideje:</strong> ' . esc_html($booking_details['booking_time']) . '</p>';
+    if ( ! empty( $booking_details['id'] ) ) {
+        $url = bp_cancel_link( $booking_details['id'], $booking_details['booking_time'], $user_email );
+        $message .= '<p><a href="' . esc_url( $url ) . '">Foglalás lemondása</a></p>';
+    }
     $message .= '<p>Köszönjük, hogy a mi szolgáltatásunkat választottad!</p>';
 
     $headers = array(
