@@ -14,3 +14,9 @@ $details = array( 'name' => 'Guest', 'phone' => '12345', 'email' => 'test@exampl
 send_admin_notification( $details );
 send_user_acceptance_email( $details['email'], $details );
 send_user_decline_email( $details['email'], $details );
+function esc_url( $url ) { return htmlspecialchars( $url ); }
+parse_str( parse_url( bp_calendar_link( 1, "$date 09:00:00" ), PHP_URL_QUERY ), $winter );
+parse_str( parse_url( bp_calendar_link( 2, '2031-07-01 09:00:00' ), PHP_URL_QUERY ), $summer );
+check( '20310106T080000Z/20310106T090000Z' === $winter['dates'] && 'A & B' === $winter['text'], 'winter calendar time and title' );
+check( '20310701T070000Z/20310701T073000Z' === $summer['dates'], 'summer offset and service length' );
+check( '' === bp_calendar_link( 3, "$date 09:00:00" ), 'invalid duration has no calendar link' );

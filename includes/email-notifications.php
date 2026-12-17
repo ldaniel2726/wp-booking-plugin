@@ -31,6 +31,10 @@ function send_user_acceptance_email($user_email, $booking_details) {
     $message .= '<p>A foglalásod sikeresen jóváhagyásra került.</p>';
     $message .= bp_notification_service( $booking_details['service_id'] );
     $message .= '<p><strong>Foglalás ideje:</strong> ' . esc_html($booking_details['booking_time']) . '</p>';
+    $calendar_url = bp_calendar_link( $booking_details['service_id'], $booking_details['booking_time'] );
+    if ( $calendar_url ) {
+        $message .= '<p><a href="' . esc_url( $calendar_url ) . '">Hozzáadás a Google Naptárhoz</a></p>';
+    }
     if ( ! empty( $booking_details['id'] ) ) {
         $url = bp_cancel_link( $booking_details['id'], $booking_details['booking_time'], $user_email );
         $message .= '<p><a href="' . esc_url( $url ) . '">Foglalás lemondása</a></p>';
@@ -57,4 +61,19 @@ function send_user_decline_email($user_email, $booking_details) {
         'Content-Type: text/html; charset=UTF-8',
     );
     return wp_mail($user_email, $subject, $message, $headers);
+}
+function bp_calendar_link( $service_id, $time ) {
+    global $wpdb;
+    $service = $wpdb->get_row( $wpdb->prepare(
+        "SELECT name, duration FROM {$wpdb->prefix}bp_services WHERE id = %d", $service_id
+    ) );
+    $local = bp_parse_local_time( $time, 'Y-m-d H:i:s' );
+    if ( ! $local || ! $service || $service->duration < 1 || $service->duration > 1440 ) return '';
+    $start = $local->setTimezone( new DateTimeZone( 'UTC' ) );
+    $end = $start->add( new DateInterval( 'PT' . (int) $service->duration . 'M' ) );
+    return 'https://calendar.google.com/calendar/render?' . http_build_query( array(
+        'action' => 'TEMPLATE',
+        'text' => $service->name,
+        'dates' => $start->format( 'Ymd\THis\Z' ) . '/' . $end->format( 'Ymd\THis\Z' ),
+    ), '', '&', PHP_QUERY_RFC3986 );
 }

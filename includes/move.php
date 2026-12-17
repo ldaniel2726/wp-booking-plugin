@@ -30,6 +30,8 @@ function bp_move_handler() {
     if ( ! $row ) wp_die( 'A foglalás megváltozott, vagy az új időpont nem elérhető.' );
     $message = "Korábbi időpont: $original\nÚj időpont: $row->booking_time\nÁllapot: " . bp_booking_labels()[ $row->status ];
     if ( 'approved' === $row->status ) {
+        $calendar_url = bp_calendar_link( $row->service_id, $row->booking_time );
+        if ( $calendar_url ) $message .= "\nGoogle Naptár: " . $calendar_url;
         $message .= "\nLemondás: " . bp_cancel_link( $id, $row->booking_time, $row->user_email );
     }
     if ( ! wp_mail( $row->user_email, 'Foglalásod időpontja módosult', $message ) ) {
