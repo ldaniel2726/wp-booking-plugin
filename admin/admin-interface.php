@@ -5,6 +5,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/../includes/booking-list.php';
 
+require_once __DIR__ . '/../includes/export.php';
+add_action( 'admin_post_bp_export', 'bp_export_download' );
+
 class BookingPluginAdmin {
     private $screens = array();
 
@@ -110,6 +113,12 @@ class BookingPluginAdmin {
         $result = bp_booking_page( $status, $date, (int) ( $_GET['paged'] ?? 1 ) );
         $bookings = $result['bookings'];
         include __DIR__ . '/booking-filters.php';
+        echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+        echo '<input type="hidden" name="action" value="bp_export">';
+        echo '<input type="hidden" name="bp_date" value="' . esc_attr( $date ) . '">';
+        echo '<input type="hidden" name="bp_status" value="' . esc_attr( $status ) . '">';
+        wp_nonce_field( 'bp_export' );
+        echo '<button class="button">Szűrt lista letöltése (CSV)</button></form>';
 
         if ( $bookings ) {
             echo '<table class="widefat striped bp-table">';
