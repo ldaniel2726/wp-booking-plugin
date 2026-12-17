@@ -41,3 +41,22 @@ function bp_booking_totals( $today ) {
         $today->format( 'Y-m-d 00:00:00' ), $today->modify( '+1 day' )->format( 'Y-m-d 00:00:00' )
     ) );
 }
+function bp_week_schedule( $day ) {
+    global $wpdb;
+    $start = $day->modify( 'monday this week' )->setTime( 0, 0 );
+    $days = array();
+    for ( $i = 0; $i < 7; ++$i ) {
+        $days[ $start->modify( "+$i days" )->format( 'Y-m-d' ) ] = array();
+    }
+    $rows = $wpdb->get_results( $wpdb->prepare(
+        "SELECT b.id, b.booking_time, b.status, b.user_name, s.name AS service
+         FROM {$wpdb->prefix}bp_bookings b LEFT JOIN {$wpdb->prefix}bp_services s ON b.service_id = s.id
+         WHERE b.booking_time >= %s AND b.booking_time < %s AND b.status IN ('pending','approved')
+         ORDER BY b.booking_time, b.id",
+        $start->format( 'Y-m-d H:i:s' ), $start->modify( '+7 days' )->format( 'Y-m-d H:i:s' )
+    ) );
+    foreach ( (array) $rows as $booking ) {
+        $days[ substr( $booking->booking_time, 0, 10 ) ][] = $booking;
+    }
+    return $days;
+}
