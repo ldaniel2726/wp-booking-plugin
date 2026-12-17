@@ -18,7 +18,7 @@ function booking_plugin_send_reminders() {
     foreach ( (array) $rows as $booking ) {
         // A second cron worker may have selected the same rows.
         $claimed = $wpdb->update( $table, array( 'reminder_sent' => 1 ),
-            array( 'id' => $booking->id, 'status' => 'approved', 'reminder_sent' => 0 ) );
+            array( 'id' => $booking->id, 'status' => 'approved', 'reminder_sent' => 0, 'booking_time' => $booking->booking_time ) );
         if ( 1 !== $claimed ) {
             continue;
         }
@@ -27,7 +27,7 @@ function booking_plugin_send_reminders() {
             $sent = send_booking_reminder_email( $booking->user_email, $booking );
         } finally {
             if ( ! $sent ) {
-                $wpdb->update( $table, array( 'reminder_sent' => 0 ), array( 'id' => $booking->id ) );
+                $wpdb->update( $table, array( 'reminder_sent' => 0 ), array( 'id' => $booking->id, 'booking_time' => $booking->booking_time ) );
             }
         }
     }
