@@ -31,3 +31,8 @@ $lines = array();
 while ( false !== ( $line = fgetcsv( $csv, 0, ';', '"', '' ) ) ) $lines[] = $line;
 check( 27 === count( $lines ) && '26' === $lines[26][0], 'export spans filtered pages' );
 check( "' =1+1" === $lines[1][4] && "'+36" === $lines[1][6] && 'a;b' === $lines[1][5], 'escape formulas and round-trip separators' );
+$wpdb->db->exec( "INSERT INTO wp_bp_bookings (service_id, booking_time, status) VALUES
+    (2,'2031-02-01 00:00:00','approved'), (2,'2031-01-31 23:59:59','cancelled')" );
+$report = bp_monthly_report( $today );
+check( 2 === count( $report ) && 30 === (int) $report[0]->total && 1 === (int) $report[0]->rejected, 'report counts service totals' );
+check( 1 === (int) $report[1]->cancelled && 0 === (int) $report[1]->approved, 'month boundary separates cancelled and approved bookings' );

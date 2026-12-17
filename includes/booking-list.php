@@ -60,3 +60,18 @@ function bp_week_schedule( $day ) {
     }
     return $days;
 }
+function bp_monthly_report( $anchor ) {
+    global $wpdb;
+    $start = $anchor->modify( 'first day of this month' )->setTime( 0, 0 );
+    return $wpdb->get_results( $wpdb->prepare(
+        "SELECT b.service_id, s.name, COUNT(*) AS total,
+            COUNT(CASE WHEN b.status = 'approved' THEN 1 END) AS approved,
+            COUNT(CASE WHEN b.status = 'pending' THEN 1 END) AS pending,
+            COUNT(CASE WHEN b.status = 'rejected' THEN 1 END) AS rejected,
+            COUNT(CASE WHEN b.status = 'cancelled' THEN 1 END) AS cancelled
+         FROM {$wpdb->prefix}bp_bookings b LEFT JOIN {$wpdb->prefix}bp_services s ON b.service_id = s.id
+         WHERE b.booking_time >= %s AND b.booking_time < %s
+         GROUP BY b.service_id, s.name ORDER BY total DESC, b.service_id",
+        $start->format( 'Y-m-d H:i:s' ), $start->modify( '+1 month' )->format( 'Y-m-d H:i:s' )
+    ) );
+}
