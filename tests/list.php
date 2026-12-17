@@ -22,3 +22,12 @@ $wpdb->db->exec( "INSERT INTO wp_bp_bookings (service_id, booking_time, status) 
 $week = bp_week_schedule( $today->modify( '+6 days' ) );
 check( 7 === count( $week ) && 27 === count( $week[$date] ) && ! isset( $week['2031-01-13'] ), 'weekly calendar shows active slots through Sunday' );
 check( 0 === count( bp_week_schedule( $now )['2031-01-01'] ) && isset( bp_week_schedule( $now )['2030-12-30'] ), 'calendar crosses the year boundary' );
+require __DIR__ . '/../includes/export.php';
+$wpdb->db->exec( "UPDATE wp_bp_bookings SET user_name=' =1+1', phone='+36', user_email='a;b' WHERE id=1" );
+$csv = fopen( 'php://temp', 'w+' );
+bp_write_csv( $csv, 'approved', $date );
+rewind( $csv );
+$lines = array();
+while ( false !== ( $line = fgetcsv( $csv, 0, ';', '"', '' ) ) ) $lines[] = $line;
+check( 27 === count( $lines ) && '26' === $lines[26][0], 'export spans filtered pages' );
+check( "' =1+1" === $lines[1][4] && "'+36" === $lines[1][6] && 'a;b' === $lines[1][5], 'escape formulas and round-trip separators' );
