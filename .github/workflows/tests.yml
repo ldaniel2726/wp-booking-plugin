@@ -34,3 +34,45 @@ jobs:
           name: booking-plugin-install
           path: dist/booking-plugin-*.zip
           if-no-files-found: error
+  wordpress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: disposable-root
+          MYSQL_DATABASE: wordpress
+          MYSQL_USER: booking
+          MYSQL_PASSWORD: disposable-db
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s --health-timeout=5s --health-retries=16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli
+          tools: wp-cli
+          coverage: none
+      - name: Install a disposable WordPress site
+        env:
+          MYSQL_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: |
+          ./scripts/package.sh
+          mkdir "$RUNNER_TEMP/wordpress"
+          cd "$RUNNER_TEMP/wordpress"
+          wp core download
+          wp config create --dbname=wordpress --dbuser=booking --dbpass=disposable-db --dbhost="127.0.0.1:$MYSQL_PORT"
+          wp config set DISABLE_WP_CRON true --raw
+          wp core install --url=http://booking.test --title=Booking --admin_user=staff --admin_password="$(openssl rand -hex 24)" --admin_email=staff@example.org --skip-email
+          wp plugin install "$GITHUB_WORKSPACE"/dist/booking-plugin-*.zip --activate
+      - name: Verify the booking lifecycle
+        run: |
+          cd "$RUNNER_TEMP/wordpress"
+          wp eval-file "$GITHUB_WORKSPACE/tests/integration/wordpress.php"
+          wp plugin deactivate booking-plugin
+          wp eval 'if (wp_next_scheduled("booking_plugin_reminder_event")) WP_CLI::error("Reminder event still scheduled");'
