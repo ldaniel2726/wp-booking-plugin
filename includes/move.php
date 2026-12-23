@@ -32,6 +32,7 @@ function bp_move_handler() {
     if ( 'approved' === $row->status ) {
         $calendar_url = bp_calendar_link( $row->service_id, $row->booking_time );
         if ( $calendar_url ) $message .= "\nGoogle Naptár: " . $calendar_url;
+        $message .= "\nApple Calendar / Outlook (.ics): " . bp_ical_link( $id, $row->booking_time, $row->user_email );
         $message .= "\nLemondás: " . bp_cancel_link( $id, $row->booking_time, $row->user_email );
     }
     if ( ! wp_mail( $row->user_email, 'Foglalásod időpontja módosult', $message ) ) {

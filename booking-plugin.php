@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Booking Plugin
  * Description: A simple booking plugin for managing appointments and services.
- * Version: 1.5
+ * Version: 1.6
  * Author: Lénárt Dániel
  * Text Domain: booking-plugin
  */
@@ -28,6 +28,8 @@ require_once BOOKING_PLUGIN_DIR . 'includes/database.php';
 require_once BOOKING_PLUGIN_DIR . 'includes/booking-functions.php';
 require_once BOOKING_PLUGIN_DIR . 'includes/email-notifications.php';
 require_once BOOKING_PLUGIN_DIR . 'includes/cancel.php';
+add_action( 'admin_post_bp_ical', 'bp_ical_download' );
+add_action( 'admin_post_nopriv_bp_ical', 'bp_ical_download' );
 add_action( 'admin_post_bp_cancel', 'bp_cancel_handler' );
 add_action( 'admin_post_nopriv_bp_cancel', 'bp_cancel_handler' );
 require_once BOOKING_PLUGIN_DIR . 'admin/admin-interface.php';

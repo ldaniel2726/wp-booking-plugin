@@ -30,9 +30,12 @@ add_filter( 'pre_wp_mail', static function ( $result, $mail ) use ( &$sent ) {
 }, 10, 2 );
 send_user_acceptance_email( $request['email'], array( 'id' => $id ) + $request );
 $verify( count( $sent ) === 1 && str_contains( $sent[0]['message'], 'bp_cancel' ), 'Confirmation includes a cancellation link' );
+$download = bp_ical_token( $id, $request['booking_time'], $request['email'] );
+$verify( str_contains( $sent[0]['message'], 'bp_ical' ) && str_contains( bp_ical_file( $id, $download ), 'BEGIN:VEVENT' ), 'Download the approved event' );
 $old = bp_cancel_token( $id, $request['booking_time'], $request['email'] );
 $row = bp_move_booking( $id, $request['booking_time'], $date . 'T10:00' );
 $verify( $row && ! bp_cancel_booking( $id, $old ), 'Moving invalidates the first link' );
+$verify( ! bp_ical_file( $id, $download ), 'Moving invalidates the calendar link' );
 $token = bp_cancel_token( $id, $row->booking_time, $row->user_email );
 $verify( bp_cancel_booking( $id, $token ) && ! bp_cancel_booking( $id, $token ), 'Allow a single cancellation' );
 $verify( array( '09:00', '10:00', '11:00' ) === get_available_time_slots( $service, $date ), 'Release both times' );
