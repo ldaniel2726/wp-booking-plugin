@@ -58,3 +58,6 @@ The tests cover availability, closures, settings, service history, forms, dashbo
 ## Build an installable ZIP
 
 Run `./scripts/package.sh` from a Git checkout to package the committed version. Pass a tag or commit as the first argument to build a specific revision. The archive in `dist/` contains the plugin files under a single `booking-plugin/` directory.
+### WordPress integration
+
+The wordpress job creates a fresh WordPress install with MySQL 8.4 and WP-CLI. It activates the packaged plugin, exercises the appointment lifecycle with intercepted mail, and checks cron cleanup after deactivation. The fixture writes test data and is intended only for the disposable CI database.
